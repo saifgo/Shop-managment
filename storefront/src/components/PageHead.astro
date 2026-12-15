@@ -1,0 +1,73 @@
+---
+interface Props {
+  title: string;
+  script?: string;
+  lead?: string;
+  crumbs?: { href: string; label: string }[];
+}
+const { title, script, lead, crumbs = [] } = Astro.props;
+---
+<section class="page-head" aria-labelledby="page-title">
+  <div class="wrap page-head__inner">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          {crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+        </ol>
+      </nav>
+    )}
+    <div class="page-head__row">
+      <div>
+        {script && <p class="script" data-reveal>{script}</p>}
+        <h1 id="page-title" data-reveal>{title}</h1>
+      </div>
+      {lead && <p class="lead" data-reveal>{lead}</p>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-head {
+    border-bottom: 1px solid var(--line);
+  }
+  .page-head__inner {
+    padding-block: clamp(32px, 4vw, 56px) clamp(36px, 5vw, 72px);
+  }
+  .page-head__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 20px 64px;
+    align-items: end;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 6.2vw, 6.4rem);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: clamp(24px, 3vw, 40px);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 6px;
+    opacity: 0.5;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 760px) {
+    .page-head__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

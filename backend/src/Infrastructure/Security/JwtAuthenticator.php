@@ -34,6 +34,11 @@ final class JwtAuthenticator extends AbstractAuthenticator
             return false;
         }
 
+        // The public shop never sends a token, for reads or for placing an order.
+        if (str_starts_with($path, '/api/store/')) {
+            return false;
+        }
+
         // Exact matches only: a '/api/doc' prefix check would also skip /api/documents.
         return !in_array($path, ['/api/health', '/api/ready', '/api/auth/login', '/api/auth/refresh', '/api/doc', '/api/doc.json'], true);
     }

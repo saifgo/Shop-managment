@@ -154,6 +154,36 @@ services:
       retries: 5
       start_period: 10s
 
+  # The public shop (tittawin.com). Talks to the API over the internal network only.
+  # On Coolify, route the shop's domain to this service, port 4321.
+  storefront:
+    build:
+      context: ./storefront
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      STORE_API_URL: http://nginx
+      PUBLIC_SITE_URL: ${STOREFRONT_URL:-https://tittawin.com}
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_STORAGE_BUCKET: ${FIREBASE_STORAGE_BUCKET:-}
+      FIREBASE_MESSAGING_SENDER_ID: ${FIREBASE_MESSAGING_SENDER_ID:-}
+      FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
+      FIREBASE_MEASUREMENT_ID: ${FIREBASE_MEASUREMENT_ID:-}
+      CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
+    expose:
+      - "4321"
+    depends_on:
+      nginx:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4321/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   proxy:
     build:
       context: ./deploy/nginx

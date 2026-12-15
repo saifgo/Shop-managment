@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate seed test lint quality shell-api shell-frontend build deploy deploy-down
+.PHONY: up down logs migrate seed seed-storefront storefront-dev test lint quality shell-api shell-frontend build deploy deploy-down
 
 COMPOSE = docker compose -f docker-compose.dev.yml
 COMPOSE_PROD = docker compose
@@ -26,6 +26,13 @@ seed:
 	$(COMPOSE) exec api php bin/console app:seed-catalog
 	$(COMPOSE) exec api php bin/console app:seed-inventory
 	$(COMPOSE) exec api php bin/console app:seed-production-config
+	$(COMPOSE) exec api php bin/console app:seed-storefront --hide-others
+
+seed-storefront:
+	$(COMPOSE) exec api php bin/console app:seed-storefront
+
+storefront-dev:
+	cd storefront && npm run dev
 
 test: test-backend test-frontend
 

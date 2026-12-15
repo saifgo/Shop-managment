@@ -1,0 +1,154 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import ShopUnavailable from '@/components/ShopUnavailable.astro';
+import { getCatalog } from '@/lib/erp';
+import type { Catalog, Product } from '@/lib/types';
+
+let catalog: Catalog | null = null;
+try {
+  catalog = await getCatalog();
+} catch {
+  catalog = null;
+}
+
+const params = Astro.url.searchParams;
+const collections = catalog?.collections ?? [];
+const active = collections.some((c) => c.slug === params.get('collection')) ? params.get('collection') : null;
+const sort = ['prix-croissant', 'prix-decroissant'].includes(params.get('tri') ?? '') ? params.get('tri') : null;
+
+let products: Product[] = (active ? collections.filter((c) => c.slug === active) : collections).flatMap((c) => c.products);
+if (sort === 'prix-croissant') products = [...products].sort((a, b) => Number(a.price_from) - Number(b.price_from));
+if (sort === 'prix-decroissant') products = [...products].sort((a, b) => Number(b.price_from) - Number(a.price_from));
+
+const href = (next: { collection?: string | null; tri?: string | null }) => {
+  const q = new URLSearchParams();
+  const c = next.collection === undefined ? active : next.collection;
+  const t = next.tri === undefined ? sort : next.tri;
+  if (c) q.set('collection', c);
+  if (t) q.set('tri', t);
+  const s = q.toString();
+  return s ? `/boutique?${s}` : '/boutique';
+};
+const total = collections.reduce((n, c) => n + c.product_count, 0);
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+---
+<Base title="La boutique" description="Toutes les pièces Tittawin : tajines, assiettes, tebsi, tasses, grenades décoratives. Céramique faite main à Nabeul, paiement à la livraison.">
+  <PageHead
+    title="La boutique"
+    script="tout l’atelier"
+    lead="Chaque pièce est façonnée à la main à Elkwania. Prix TTC en dinars ; nous confirmons chaque commande par téléphone."
+    crumbs={[{ href: '/boutique', label: 'Boutique' }]}
+  />
+  {catalog === null ? <ShopUnavailable /> : (
+    <section class="shop wrap" aria-labelledby="shop-title">
+      <h2 id="shop-title" class="sr-only">Les pièces</h2>
+      <div class="shop__bar">
+        <nav class="shop__filters" aria-label="Collections">
+          <a class="pill-filter" href={href({ collection: null })} aria-current={active === null ? 'true' : undefined}>Tout <span>{total}</span></a>
+          {collections.map((c) => (
+            <a class="pill-filter" href={href({ collection: c.slug })} aria-current={active === c.slug ? 'true' : undefined}>{c.name} <span>{c.product_count}</span></a>
+          ))}
+        </nav>
+        <nav class="shop__sort" aria-label="Trier">
+          <span class="muted">Trier :</span>
+          <a href={href({ tri: null })} aria-current={sort === null ? 'true' : undefined}>Catalogue</a>
+          <a href={href({ tri: 'prix-croissant' })} aria-current={sort === 'prix-croissant' ? 'true' : undefined}>Prix croissant</a>
+          <a href={href({ tri: 'prix-decroissant' })} aria-current={sort === 'prix-decroissant' ? 'true' : undefined}>Prix décroissant</a>
+        </nav>
+      </div>
+      {products.length === 0 ? (
+        <p class="lead shop__empty">Aucune pièce en vente pour le moment. Revenez bientôt, ou appelez l’atelier.</p>
+      ) : (
+        <div class="shop__grid" data-reveal-group>
+          {products.map((p, i) => <ProductCard product={p} index={i} eager={i < 4} />)}
+        </div>
+      )}
+    </section>
+  )}
+</Base>
+
+<style>
+  .shop {
+    padding-block: 32px var(--section);
+  }
+  .shop__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 32px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  .shop__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--paper-2);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .pill-filter span {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .pill-filter[aria-current='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .pill-filter[aria-current='true'] span {
+    color: var(--clay);
+  }
+  .pill-filter:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pill-filter:not([aria-current='true']):hover {
+      background: var(--paper-3);
+    }
+  }
+  .shop__sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: var(--fs-small);
+  }
+  .shop__sort a {
+    text-decoration: none;
+  }
+  .shop__sort a[aria-current='true'] {
+    text-decoration: underline;
+    text-decoration-color: var(--harissa);
+    text-decoration-thickness: 1.5px;
+  }
+  .shop__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 56px clamp(12px, 1.6vw, 24px);
+  }
+  .shop__empty {
+    padding-block: 48px;
+  }
+  @media (max-width: 1080px) {
+    .shop__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .shop__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 36px 12px;
+    }
+  }
+</style>

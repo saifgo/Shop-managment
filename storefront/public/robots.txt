@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /panier
+Disallow: /commande
+Disallow: /suivi
+Disallow: /api/
+Sitemap: https://tittawin.com/sitemap.xml

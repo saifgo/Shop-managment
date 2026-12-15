@@ -1,0 +1,132 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import { SITE } from '@/lib/site';
+
+export const prerender = true;
+const tel = `tel:${SITE.phone.replace(/\s/g, '')}`;
+---
+<Base title="Contact" description="Appelez l’atelier Tittawin, écrivez-nous sur WhatsApp ou Facebook. Elkwania, Nabeul, Tunisie.">
+  <PageHead title="Nous joindre" script="à bientôt" lead="Une question sur une pièce, une commande pour un mariage ou un restaurant, un émail particulier : l’atelier répond à chaque message." />
+  <section class="wrap contact" aria-labelledby="ways-title">
+    <h2 id="ways-title" class="sr-only">Les façons de nous joindre</h2>
+    <div class="contact__ways">
+      <a class="way field-green" href={tel} data-reveal>
+        <span class="way__label">Téléphone</span>
+        <span class="way__value">{SITE.phone}</span>
+        <span class="way__note">La façon la plus rapide.</span>
+      </a>
+      <a class="way field-piment" href={SITE.whatsapp} target="_blank" rel="noopener" data-reveal>
+        <span class="way__label">WhatsApp</span>
+        <span class="way__value">Écrire un message</span>
+        <span class="way__note">Envoyez une photo, une idée, une liste.</span>
+      </a>
+      <a class="way field-grenade" href={SITE.facebook} target="_blank" rel="noopener" data-reveal>
+        <span class="way__label">Facebook</span>
+        <span class="way__value">Tittawin handmade</span>
+        <span class="way__note">Les nouvelles pièces y paraissent d’abord.</span>
+      </a>
+    </div>
+    <figure class="contact__wide" data-reveal="img">
+      <img src="/img/jasmin.webp" alt="Tasse de café, sucrier et cafetière blancs décorés de fleurs de jasmin et de feuilles vertes en relief" width="1600" height="720" loading="lazy" />
+      <figcaption>Service au jasmin : l’heure du café à l’atelier.</figcaption>
+    </figure>
+    <div class="contact__place">
+      <figure data-reveal="img">
+        <img src="/img/nabeul/poteries-nabeul.webp" alt="Vases ajourés et tajines en terre sur les étagères d’un atelier de Nabeul" width="1600" height="900" loading="lazy" />
+        <figcaption>Ateliers de poterie à Nabeul.</figcaption>
+      </figure>
+      <div data-reveal>
+        <h3>L’atelier</h3>
+        <p class="lead">{SITE.address}</p>
+        <p>Appelez avant de passer : nous vous indiquerons le chemin et les heures où l’atelier est ouvert.</p>
+        <a class="arrow-link" href="https://www.openstreetmap.org/search?query=Nabeul%2C%20Tunisie" target="_blank" rel="noopener">Nabeul sur la carte</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    padding-block: clamp(40px, 5vw, 72px) var(--section);
+  }
+  .contact__ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.6vw, 24px);
+  }
+  .way {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 280px;
+    padding: clamp(22px, 2.6vw, 36px);
+    text-decoration: none;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .way:active {
+    transform: scale(0.98);
+  }
+  .way__label {
+    font-weight: 560;
+    opacity: 0.85;
+  }
+  .way__value {
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 2.8vw, 2.8rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .way__note {
+    opacity: 0.86;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .way:hover {
+      transform: translateY(-4px);
+    }
+  }
+  .contact__wide {
+    margin: var(--section) 0 0;
+  }
+  .contact__wide img {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+  .contact__place {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 88px);
+    align-items: center;
+    margin-top: clamp(56px, 7vw, 104px);
+  }
+  .contact__place figure {
+    margin: 0;
+  }
+  .contact__place img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .contact__place h3 {
+    font-size: var(--fs-h2);
+    margin-bottom: 16px;
+  }
+  .contact__place p + p {
+    margin: 16px 0 20px;
+    max-width: 44ch;
+  }
+  @media (max-width: 860px) {
+    .contact__ways,
+    .contact__place {
+      grid-template-columns: 1fr;
+    }
+    .way {
+      min-height: 200px;
+    }
+    .contact__place > div {
+      order: -1;
+    }
+  }
+</style>

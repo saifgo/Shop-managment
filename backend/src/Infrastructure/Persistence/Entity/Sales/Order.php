@@ -17,6 +17,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'orders')]
 #[ORM\UniqueConstraint(name: 'UNIQ_ORDER_REFERENCE', columns: ['company_id', 'reference'])]
 #[ORM\UniqueConstraint(name: 'UNIQ_ORDER_IDEMPOTENCY', columns: ['company_id', 'idempotency_key'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_ORDER_TRACKING_TOKEN', columns: ['tracking_token'])]
 class Order implements CompanyScoped
 {
     #[ORM\Id]
@@ -59,6 +60,14 @@ class Order implements CompanyScoped
 
     #[ORM\Column(name: 'created_by', type: 'string', length: 26, nullable: true)]
     private ?string $createdBy;
+
+    /** Where the order came from: 'admin' (entered in the portal) or 'storefront' (placed on the shop). */
+    #[ORM\Column(length: 16, options: ['default' => 'admin'])]
+    private string $channel = 'admin';
+
+    /** Private token in the shop's order-tracking link; the token is the credential. */
+    #[ORM\Column(name: 'tracking_token', length: 64, nullable: true)]
+    private ?string $trackingToken = null;
 
     #[ORM\Column(name: 'created_at')]
     private \DateTimeImmutable $createdAt;
@@ -234,5 +243,21 @@ class Order implements CompanyScoped
     public function touch(): void
     {
         $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function getChannel(): string
+    {
+        return $this->channel;
+    }
+
+    public function getTrackingToken(): ?string
+    {
+        return $this->trackingToken;
+    }
+
+    public function markPlacedOnStorefront(string $trackingToken): void
+    {
+        $this->channel = 'storefront';
+        $this->trackingToken = $trackingToken;
     }
 }

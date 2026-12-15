@@ -5,3 +5,6 @@ services:
   proxy:
     ports:
       - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:80"
+  storefront:
+    ports:
+      - "${HTTP_BIND:-0.0.0.0}:${STOREFRONT_PORT:-4321}:4321"

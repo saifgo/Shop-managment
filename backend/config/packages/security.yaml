@@ -30,6 +30,8 @@ security:
         - { path: ^/api/media/, roles: PUBLIC_ACCESS, methods: [GET] }
         # Share links for issued documents; the random token in the URL is the credential.
         - { path: ^/api/public/, roles: PUBLIC_ACCESS, methods: [GET] }
+        # The public shop (tittawin.com): catalogue, guest checkout, order tracking by private token.
+        - { path: ^/api/store/, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

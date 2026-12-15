@@ -1,0 +1,214 @@
+---
+import Base from '@/layouts/Base.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import ShopUnavailable from '@/components/ShopUnavailable.astro';
+import ProductView from '@/islands/ProductView';
+import { getCatalog } from '@/lib/erp';
+import { mediaUrl } from '@/lib/format';
+import { SITE } from '@/lib/site';
+import type { Catalog } from '@/lib/types';
+
+const slug = Astro.params.slug ?? '';
+let catalog: Catalog | null = null;
+try {
+  catalog = await getCatalog();
+} catch {
+  catalog = null;
+}
+
+const products = catalog?.collections.flatMap((c) => c.products) ?? [];
+const product = products.find((p) => p.slug === slug) ?? null;
+if (catalog && !product) {
+  return Astro.rewrite('/404');
+}
+
+const collection = product?.collection ?? null;
+const images = (product?.media ?? [])
+  .map((m) => ({ src: mediaUrl(m), alt: m.alt ?? product!.name }))
+  .filter((m): m is { src: string; alt: string } => Boolean(m.src));
+const siblings = products.filter((p) => p.collection?.slug === collection?.slug && p.slug !== slug);
+const index = products.findIndex((p) => p.slug === slug);
+const related = siblings.slice(0, 3);
+const tone = ['sage', 'clay', 'sand', 'stone'][Math.max(0, index) % 4];
+const initialGlaze = Astro.url.searchParams.get('email');
+
+const jsonLd = product
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      image: images.map((i) => new URL(i.src, Astro.site).toString()),
+      brand: { '@type': 'Brand', name: 'Tittawin' },
+      category: collection ? `Collection ${collection.name}` : undefined,
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'TND',
+        lowPrice: product.price_from,
+        highPrice: product.price_to,
+        offerCount: product.variants.length,
+        availability: product.variants.some((v) => v.availability === 'in_stock')
+          ? 'https://schema.org/InStock'
+          : product.variants.some((v) => v.availability === 'made_to_order')
+            ? 'https://schema.org/PreOrder'
+            : 'https://schema.org/OutOfStock',
+      },
+    }
+  : undefined;
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+---
+<Base
+  title={product?.name ?? 'Pièce'}
+  description={product?.description ?? 'Céramique faite main à Nabeul.'}
+  image={images[0]?.src}
+  jsonLd={jsonLd}
+>
+  {!product ? <ShopUnavailable /> : (
+    <>
+      <section class="product wrap" aria-labelledby="page-title">
+        <ProductView client:load product={product} images={images} whatsapp={SITE.whatsapp} tone={tone} initialGlaze={initialGlaze}>
+          <div class="product__head">
+            <nav class="crumbs" aria-label="Fil d’Ariane">
+              <a href="/boutique">Boutique</a>
+              {collection && <> / <a href={`/collections/${collection.slug}`}>{collection.name}</a></>}
+            </nav>
+            <h1 id="page-title">{product.name}</h1>
+            {product.description && <p class="product__desc">{product.description}</p>}
+          </div>
+        </ProductView>
+      </section>
+
+      <section class="details wrap" aria-labelledby="details-title">
+        <h2 id="details-title" data-reveal>Bon à savoir</h2>
+        <div class="details__list">
+          <details open data-reveal>
+            <summary>Faite à la main, donc unique</summary>
+            <p>Le piment et la grenade sont modelés un par un et posés sur la terre encore fraîche. De légères différences de taille, de forme et de couleur font le charme de chaque pièce : ce ne sont pas des défauts.</p>
+          </details>
+          <details data-reveal>
+            <summary>Usage et entretien</summary>
+            <p>Lavage à la main conseillé pour préserver l’émail et les reliefs. Évitez les chocs thermiques : pas de passage direct du réfrigérateur au feu. Pour les tajines, une flamme douce, un diffuseur et un peu d’eau au fond la première fois.</p>
+          </details>
+          <details data-reveal>
+            <summary>Commande, livraison et paiement</summary>
+            <p>Commandez sans compte. L’atelier vous appelle pour confirmer les pièces, le délai et les frais de livraison. Vous payez en espèces à la réception. <a href="/livraison-retours">Livraison et retours</a>.</p>
+          </details>
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section class="related wrap" aria-labelledby="related-title">
+          <div class="related__head" data-reveal>
+            <h2 id="related-title">De la même collection</h2>
+            {collection && <a class="arrow-link" href={`/collections/${collection.slug}`}>Toute la collection {collection.name}</a>}
+          </div>
+          <div class="related__grid" data-reveal-group>
+            {related.map((p, i) => <ProductCard product={p} index={i + index + 1} />)}
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</Base>
+
+<style>
+  .product {
+    padding-block: clamp(20px, 3vw, 40px) var(--section);
+  }
+  .product__head {
+    margin-bottom: 20px;
+  }
+  .crumbs {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    margin-bottom: 20px;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .product h1 {
+    font-size: clamp(2.6rem, 5vw, 4.8rem);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .product__desc {
+    margin-top: 20px;
+    font-size: var(--fs-lead);
+    max-width: 42ch;
+  }
+  .details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 24px clamp(28px, 5vw, 88px);
+    border-top: 1px solid var(--line);
+    padding-block: clamp(56px, 7vw, 104px) 0;
+  }
+  .details h2 {
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+  }
+  .details__list details {
+    border-bottom: 1px solid var(--line);
+  }
+  .details__list details:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .details__list summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+    letter-spacing: -0.015em;
+  }
+  .details__list summary::-webkit-details-marker {
+    display: none;
+  }
+  .details__list summary::after {
+    content: '+';
+    font-family: var(--font-text);
+    font-size: 1.6rem;
+    line-height: 1;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .details__list details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .details__list p {
+    padding-bottom: 24px;
+    max-width: 62ch;
+  }
+  .related {
+    padding-block: var(--section);
+  }
+  .related__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  .related__head h2 {
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+  }
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px clamp(14px, 1.8vw, 28px);
+  }
+  @media (max-width: 860px) {
+    .details {
+      grid-template-columns: 1fr;
+    }
+    .related__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .related__grid > :nth-child(3) {
+      display: none;
+    }
+  }
+</style>

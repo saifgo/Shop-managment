@@ -1,0 +1,268 @@
+---
+import Base from '@/layouts/Base.astro';
+import { SITE } from '@/lib/site';
+
+export const prerender = true;
+---
+<Base title="L’atelier" description="Tittawin, atelier de céramique de Rahma Bouaoun à Elkwania, Nabeul. Le nom, le geste, les prix reçus.">
+  <section class="a-hero" aria-labelledby="page-title">
+    <div class="wrap a-hero__grid">
+      <div class="a-hero__text">
+        <p class="script" data-reveal>Elkwania, Nabeul</p>
+        <h1 id="page-title" data-reveal>Tittawin veut dire « les yeux »</h1>
+        <p class="lead" data-reveal>En amazigh, tittawin désigne les yeux, et par image les sources. Des pièces à regarder avant de s’en servir, faites pour rejoindre votre table.</p>
+      </div>
+      <figure class="a-hero__pic" data-reveal="img">
+        <div class="arch"><img src="/img/rahma.webp" alt="Une main tient une boîte grenade rouge au-dessus des caisses de pièces de l’atelier" width="461" height="1000" fetchpriority="high" /></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="a-quote field-green" aria-labelledby="quote-title">
+    <div class="wrap a-quote__inner">
+      <h2 id="quote-title" class="sr-only">Le mot de Rahma</h2>
+      <blockquote data-reveal>
+        <p>« Mes mains ont connu la terre avant de savoir la nommer. Je ne cherche pas la pièce parfaite. Je cherche celle qui garde la trace d’une main, pour qu’elle rejoigne la vôtre : à votre table, à l’heure du café, les jours de fête. »</p>
+      </blockquote>
+      <p class="script a-quote__sign" data-reveal>Rahma Bouaoun</p>
+    </div>
+  </section>
+
+  <section class="a-gesture wrap" aria-labelledby="gesture-title">
+    <div class="a-gesture__head">
+      <h2 id="gesture-title" data-reveal>Le geste, du tour au four</h2>
+      <p class="lead" data-reveal>Chaque pièce passe par les mêmes mains, dans le même atelier.</p>
+    </div>
+    <div class="a-gesture__grid">
+      <article data-reveal>
+        <div class="a-gesture__pic arch" style="--tile: var(--sage)"><img src="/img/tajine-vert.webp" alt="Tajines verts au couvercle conique" width="1000" height="841" loading="lazy" /></div>
+        <h3>Tournée</h3>
+        <p>La terre est tournée et façonnée à la main : tajines, assiettes, tebsi, tasses. Les formes restent celles de la table tunisienne.</p>
+      </article>
+      <article data-reveal>
+        <div class="a-gesture__pic arch" style="--tile: var(--clay)"><img src="/img/grenade-deco.webp" alt="Grenades décoratives rouges à la couronne modelée" width="709" height="1000" loading="lazy" /></div>
+        <h3>Modelée</h3>
+        <p>Le piment et la grenade sont modelés un par un et posés sur la terre encore fraîche. Aucun n’est tout à fait le même que son voisin.</p>
+      </article>
+      <article data-reveal>
+        <div class="a-gesture__pic arch" style="--tile: var(--sand)"><img src="/img/quatre-emaux.webp" alt="Quatre grenades en émail rouge, vert, blanc et orange" width="1000" height="411" loading="lazy" /></div>
+        <h3>Émaillée</h3>
+        <p>Blanc crème, vert profond, rouge grenade, orange : les émaux sont posés à l’atelier, puis la pièce passe au four.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="a-nabeul" aria-labelledby="nabeul-title">
+    <div class="wrap a-nabeul__grid">
+      <figure data-reveal="img">
+        <img src="/img/nabeul/souk-nabeul.webp" alt="Le souk de Nabeul sous les palmiers, étals de poteries et de tissus" width="1600" height="900" loading="lazy" />
+        <figcaption>Le souk de Nabeul.</figcaption>
+      </figure>
+      <div class="a-nabeul__text">
+        <h2 id="nabeul-title" data-reveal>Une ville de potiers et de piments</h2>
+        <p data-reveal>Nabeul tourne la terre depuis des siècles, et le Cap Bon fait sécher ses piments à la fin de l’été pour la harissa. Tittawin vient de là : du rouge du piment, du rubis de la grenade, et des rues où l’on voit encore les tours tourner.</p>
+        <a class="arrow-link" href="/collections/piment" data-reveal>La collection Piment</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-prizes wrap" aria-labelledby="prizes-title">
+    <h2 id="prizes-title" data-reveal>Primée à Nabeul</h2>
+    <dl>
+      <div data-reveal><dt>2025</dt><dd>Lauréate du concours Artiterroir de Nabeul.</dd></div>
+      <div data-reveal><dt>2026</dt><dd>Troisième prix, pour une figue de barbarie en céramique.</dd></div>
+    </dl>
+  </section>
+
+  <section class="a-visit field-piment" aria-labelledby="visit-title">
+    <div class="wrap a-visit__inner">
+      <h2 id="visit-title" data-reveal>Passer à l’atelier</h2>
+      <p class="lead" data-reveal>L’atelier est à Elkwania, Nabeul. Appelez avant de venir : nous vous dirons quand le four est ouvert.</p>
+      <div class="a-visit__actions" data-reveal>
+        <a class="btn btn--light" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>
+        <a class="arrow-link" href="/contact">Toutes les façons de nous joindre</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .a-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    gap: clamp(28px, 6vw, 112px);
+    align-items: end;
+    padding-top: clamp(32px, 5vw, 72px);
+    border-bottom: 1px solid var(--line);
+  }
+  .a-hero__text {
+    padding-bottom: clamp(40px, 6vw, 96px);
+  }
+  .a-hero h1 {
+    font-size: clamp(3rem, 7vw, 7rem);
+    letter-spacing: -0.04em;
+    line-height: 0.92;
+    margin: 8px 0 28px;
+  }
+  .a-hero__pic {
+    margin: 0;
+    background: var(--sage);
+    padding: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0;
+  }
+  .a-hero__pic .arch {
+    aspect-ratio: 3 / 4.4;
+  }
+  .a-hero__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .a-quote__inner {
+    padding-block: var(--section);
+  }
+  .a-quote blockquote {
+    margin: 0;
+  }
+  .a-quote blockquote p {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    max-width: 40ch;
+  }
+  .a-quote__sign {
+    margin-top: 24px;
+    color: var(--clay);
+  }
+  .a-gesture {
+    padding-block: var(--section);
+  }
+  .a-gesture__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px 64px;
+    align-items: end;
+    margin-bottom: clamp(36px, 5vw, 64px);
+  }
+  .a-gesture__head h2,
+  .a-prizes h2,
+  .a-nabeul h2,
+  .a-visit h2 {
+    font-size: var(--fs-h2);
+  }
+  .a-gesture__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 32px);
+  }
+  .a-gesture__pic {
+    aspect-ratio: 4 / 4.6;
+    background: var(--tile);
+    border-radius: 0;
+    padding: 12% 12% 0;
+    margin-bottom: 20px;
+  }
+  .a-gesture__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 999px 999px 0 0;
+  }
+  .a-gesture h3 {
+    font-size: clamp(1.7rem, 2.4vw, 2.3rem);
+    margin-bottom: 10px;
+  }
+  .a-gesture p {
+    max-width: 40ch;
+  }
+  .a-nabeul__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 88px);
+    align-items: center;
+  }
+  .a-nabeul figure {
+    margin: 0;
+  }
+  .a-nabeul img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .a-nabeul__text p {
+    margin: 24px 0;
+    font-size: var(--fs-lead);
+    max-width: 44ch;
+  }
+  .a-prizes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 24px clamp(28px, 5vw, 88px);
+    padding-block: var(--section);
+  }
+  .a-prizes dl {
+    margin: 0;
+  }
+  .a-prizes dl div {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .a-prizes dl div:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .a-prizes dt {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--harissa);
+  }
+  .a-prizes dd {
+    margin: 0;
+    font-size: var(--fs-lead);
+    align-self: center;
+  }
+  .a-visit__inner {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+    padding-block: var(--section);
+  }
+  .a-visit .lead {
+    max-width: 44ch;
+  }
+  .a-visit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+  }
+  @media (max-width: 860px) {
+    .a-hero__grid,
+    .a-gesture__head,
+    .a-nabeul__grid,
+    .a-prizes {
+      grid-template-columns: 1fr;
+    }
+    .a-hero__text {
+      padding-bottom: 0;
+    }
+    .a-nabeul__text {
+      order: -1;
+    }
+    .a-hero__pic {
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: 18vw;
+    }
+    .a-gesture__grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .a-prizes dl div {
+      grid-template-columns: 96px 1fr;
+    }
+  }
+</style>

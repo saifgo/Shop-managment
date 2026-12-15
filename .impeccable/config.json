@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "landing/template.html"
+        ],
+        "createdAt": "2026-11-13T13:08:43.212Z",
+        "reason": "brand colour: #F5F0EA is sampled from the paper of the client's own 2026 Tittawin catalogue PDF (page background pixel 245,240,234), kept as the brand ground"
+      }
+    ]
+  }
+}

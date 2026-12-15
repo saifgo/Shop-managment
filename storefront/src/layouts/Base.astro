@@ -1,0 +1,71 @@
+---
+import '@/styles/global.css';
+import '@/styles/islands.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Consent from '@/components/Consent.astro';
+import CartDrawer from '@/islands/CartDrawer';
+import Toasts from '@/islands/Toasts';
+import { SITE } from '@/lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  tone?: 'paper' | 'piment' | 'grenade';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = 'Tittawin, atelier de céramique à Elkwania, Nabeul. Tajines, assiettes, tasses et grenades façonnés et décorés à la main. Commande sans compte, paiement à la livraison.',
+  image = '/img/hero.webp',
+  noindex = false,
+  tone = 'paper',
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · Tittawin` : `Tittawin · ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+<!doctype html>
+<html lang="fr" data-tone={tone}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#f5efe6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tittawin" />
+    <meta property="og:locale" content="fr_TN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/logo.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer />
+    <Consent />
+    <CartDrawer client:idle />
+    <Toasts client:idle />
+    <script>
+      import '@/scripts/reveal';
+    </script>
+  </body>
+</html>

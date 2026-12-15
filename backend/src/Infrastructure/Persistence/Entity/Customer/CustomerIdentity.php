@@ -47,6 +47,11 @@ class CustomerIdentity
         return $this->id;
     }
 
+    public function getCustomer(): Customer
+    {
+        return $this->customer;
+    }
+
     public function getType(): string
     {
         return $this->type;

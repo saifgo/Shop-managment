@@ -368,6 +368,7 @@ final class OrderService
             'id' => $order->getId(),
             'reference' => $order->getReference(),
             'status' => $order->getStatus()->value,
+            'channel' => $order->getChannel(),
             'customer_id' => $order->getCustomer()->getId(),
             'customer_name' => $order->getCustomer()->getDisplayName(),
             'currency' => $order->getCurrency(),

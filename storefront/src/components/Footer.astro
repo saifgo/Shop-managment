@@ -1,0 +1,150 @@
+---
+import { CREDITS, SITE } from '@/lib/site';
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap site-footer__top">
+    <div class="site-footer__intro" data-reveal>
+      <p class="script site-footer__script">fait main à Nabeul</p>
+      <p class="site-footer__lead">Atelier de céramique à Elkwania, Nabeul. Chaque pièce est tournée, émaillée et décorée à la main.</p>
+      <a class="btn btn--light" href="/boutique">Voir la boutique</a>
+    </div>
+    <div class="site-footer__cols">
+      <div data-reveal>
+        <h2 class="site-footer__h">Boutique</h2>
+        <ul>
+          <li><a href="/boutique">Toutes les pièces</a></li>
+          <li><a href="/collections/piment">Collection Piment</a></li>
+          <li><a href="/collections/grenade">Collection Grenade</a></li>
+          <li><a href="/panier">Panier</a></li>
+        </ul>
+      </div>
+      <div data-reveal>
+        <h2 class="site-footer__h">Aide</h2>
+        <ul>
+          <li><a href="/suivi">Suivre une commande</a></li>
+          <li><a href="/livraison-retours">Livraison et retours</a></li>
+          <li><a href="/conditions-generales">Conditions de vente</a></li>
+          <li><a href="/mentions-legales">Mentions légales</a></li>
+          <li><button type="button" class="site-footer__linkbtn" data-consent-open hidden>Mesure d’audience</button></li>
+        </ul>
+      </div>
+      <div data-reveal>
+        <h2 class="site-footer__h">L’atelier</h2>
+        <ul>
+          <li><a href="/atelier">Notre histoire</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></li>
+          <li><a href={SITE.facebook} target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="site-footer__word" aria-hidden="true">Tittawin</p>
+  <div class="wrap site-footer__base">
+    <p>© {year} Tittawin Handmade · {SITE.address} · Prix en dinars tunisiens, TTC.</p>
+    <p class="site-footer__credits">
+      Photographies de Nabeul :
+      {CREDITS.map((c, i) => (
+        <span><a href={c.page} target="_blank" rel="noopener">{c.title}</a>, {c.creator}, <a href={c.licenceUrl} target="_blank" rel="noopener">{c.licence}</a>{i < CREDITS.length - 1 ? ' ; ' : '.'}</span>
+      ))}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding-top: clamp(72px, 9vw, 128px);
+    overflow: hidden;
+  }
+  .site-footer__top {
+    display: grid;
+    grid-template-columns: 1.1fr 1.4fr;
+    gap: clamp(40px, 6vw, 96px);
+  }
+  .site-footer__script {
+    color: var(--clay);
+  }
+  .site-footer__lead {
+    margin: 18px 0 28px;
+    max-width: 34ch;
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+  }
+  .site-footer__cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .site-footer__h {
+    font-family: var(--font-text);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--clay);
+    margin-bottom: 18px;
+  }
+  .site-footer__cols li + li {
+    margin-top: 10px;
+  }
+  .site-footer__linkbtn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    font: inherit;
+    text-align: left;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .site-footer__cols a {
+    text-decoration: none;
+    color: var(--paper);
+    transition: color var(--dur) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer__cols a:hover,
+    .site-footer__linkbtn:hover {
+      color: var(--clay);
+    }
+  }
+  .site-footer__word {
+    margin: clamp(48px, 7vw, 96px) 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 24.5vw, 26rem);
+    line-height: 0.78;
+    letter-spacing: -0.055em;
+    text-align: center;
+    color: var(--paper);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    user-select: none;
+    transform: translateY(0.08em);
+  }
+  .site-footer__base {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding-block: 22px 28px;
+    border-top: 1px solid rgb(245 239 230 / 0.16);
+    font-size: var(--fs-small);
+    color: rgb(245 239 230 / 0.8);
+  }
+  .site-footer__credits {
+    max-width: 80ch;
+  }
+  .site-footer__credits a {
+    color: inherit;
+  }
+  @media (max-width: 860px) {
+    .site-footer__top {
+      grid-template-columns: 1fr;
+    }
+    .site-footer__cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

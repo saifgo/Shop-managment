@@ -1,0 +1,28 @@
+---
+import Prose from '@/layouts/Prose.astro';
+import { SITE } from '@/lib/site';
+
+export const prerender = true;
+---
+<Prose title="Livraison et retours" lead="Chaque commande est confirmée par téléphone avant d’être préparée : vous connaissez le délai et les frais avant de payer quoi que ce soit.">
+  <h2>Où livrons-nous ?</h2>
+  <p>Partout en Tunisie. Indiquez votre gouvernorat, votre ville et votre adresse en commandant ; l’atelier vous propose le mode de livraison le plus sûr pour des pièces fragiles.</p>
+
+  <h2>Délais</h2>
+  <p>Les pièces en stock partent après l’appel de confirmation. Les pièces façonnées à la commande demandent le temps du séchage, de l’émaillage et de la cuisson : nous vous donnons le délai exact au téléphone.</p>
+
+  <h2>Frais de livraison</h2>
+  <p>Ils dépendent de la destination et du volume du colis. Nous vous les annonçons lors de l’appel de confirmation, avant toute préparation.</p>
+
+  <h2>Paiement</h2>
+  <p>En espèces, à la livraison. Aucun paiement n’est demandé sur le site.</p>
+
+  <h2>Emballage</h2>
+  <p>Chaque pièce est emballée à l’atelier, une par une, pour voyager sans risque.</p>
+
+  <h2>Pièce abîmée ou erreur</h2>
+  <p>Ouvrez le colis devant le livreur si possible. Si une pièce arrive cassée ou ne correspond pas à votre commande, appelez-nous dans les 48 heures au <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a> avec une photo : nous la remplaçons.</p>
+
+  <h2>Pièces faites main</h2>
+  <p>De légères différences de taille, de forme et de couleur entre deux pièces sont la marque du travail à la main. Elles ne constituent pas un défaut.</p>
+</Prose>

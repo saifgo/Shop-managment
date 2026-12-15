@@ -1,0 +1,209 @@
+---
+import Base from '@/layouts/Base.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import ShopUnavailable from '@/components/ShopUnavailable.astro';
+import { getCatalog } from '@/lib/erp';
+import { dt } from '@/lib/format';
+import { COLLECTION_STORY } from '@/lib/site';
+import type { Catalog } from '@/lib/types';
+
+const slug = Astro.params.slug ?? '';
+let catalog: Catalog | null = null;
+try {
+  catalog = await getCatalog();
+} catch {
+  catalog = null;
+}
+const collection = catalog?.collections.find((c) => c.slug === slug) ?? null;
+const story = COLLECTION_STORY[slug];
+
+if ((catalog && !collection) || (!catalog && !story)) {
+  return Astro.rewrite('/404');
+}
+
+const name = collection?.name ?? slug;
+const tone = story?.tone ?? 'piment';
+const from = (collection?.products ?? []).map((p) => Number(p.price_from)).filter((n) => n > 0);
+const to = (collection?.products ?? []).map((p) => Number(p.price_to)).filter((n) => n > 0);
+const other = catalog?.collections.find((c) => c.slug !== slug);
+const otherStory = other ? COLLECTION_STORY[other.slug] : null;
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+---
+<Base title={`Collection ${name}`} description={story?.lead ?? `La collection ${name} de Tittawin, céramique faite main à Nabeul.`} image={story?.image}>
+  <section class={`coll-hero field-${tone}`} aria-labelledby="page-title">
+    <div class="wrap coll-hero__grid">
+      <div class="coll-hero__text">
+        <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a> / <a href="/boutique">Boutique</a></nav>
+        <p class="script coll-hero__script" data-reveal>collection</p>
+        <h1 id="page-title" data-reveal>{name}</h1>
+        {story && <p class="lead" data-reveal>{story.lead}</p>}
+        {collection && (
+          <p class="coll-hero__count" data-reveal>{collection.product_count} modèles{from.length ? `, de ${dt(Math.min(...from))} à ${dt(Math.max(...to))}` : ''}</p>
+        )}
+        <a class="btn btn--light" href="#pieces" data-reveal>Voir les pièces</a>
+      </div>
+      {story && (
+        <div class="coll-hero__pic arch" data-reveal="img">
+          <img src={story.image} alt={story.imageAlt} width="900" height="1000" fetchpriority="high" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  {story && (
+    <section class="coll-story wrap" aria-labelledby="story-title">
+      <h2 id="story-title" data-reveal>{story.title}</h2>
+      <div class="coll-story__body">
+        {story.body.map((p) => <p data-reveal>{p}</p>)}
+      </div>
+    </section>
+  )}
+
+  {catalog === null || !collection ? <ShopUnavailable /> : (
+    <section id="pieces" class="coll-pieces wrap" aria-labelledby="pieces-title">
+      <div class="coll-pieces__head" data-reveal>
+        <h2 id="pieces-title">Les pièces {name}</h2>
+        <a class="arrow-link" href="/boutique">Toute la boutique</a>
+      </div>
+      <div class="coll-pieces__grid" data-reveal-group>
+        {collection.products.map((p, i) => <ProductCard product={p} index={i} eager={i < 3} />)}
+      </div>
+    </section>
+  )}
+
+  {other && otherStory && (
+    <section class={`coll-next field-${otherStory.tone}`} aria-labelledby="next-title">
+      <a class="wrap coll-next__inner" href={`/collections/${other.slug}`}>
+        <p>Collection suivante</p>
+        <h2 id="next-title" class="coll-next__name">{other.name}</h2>
+        <span class="btn btn--light btn--small">Découvrir</span>
+      </a>
+    </section>
+  )}
+</Base>
+
+<style>
+  .coll-hero {
+    overflow: hidden;
+  }
+  .coll-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 88px);
+    min-height: min(calc(100svh - 114px), 760px);
+  }
+  .coll-hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding-block: clamp(32px, 4vw, 56px) clamp(40px, 6vw, 88px);
+  }
+  .crumbs {
+    font-size: var(--fs-small);
+    opacity: 0.85;
+    margin-bottom: auto;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .coll-hero__script {
+    color: var(--clay);
+    margin-top: 40px;
+  }
+  .coll-hero h1 {
+    font-size: clamp(4.2rem, 13vw, 13rem);
+    letter-spacing: -0.05em;
+    line-height: 0.82;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  }
+  .coll-hero__count {
+    font-weight: 560;
+  }
+  .coll-hero__pic {
+    align-self: end;
+    height: 92%;
+    background: rgb(0 0 0 / 0.14);
+  }
+  .coll-hero__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .coll-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px clamp(28px, 5vw, 88px);
+    padding-block: var(--section) 0;
+  }
+  .coll-story h2 {
+    font-size: var(--fs-h2);
+  }
+  .coll-story__body {
+    display: grid;
+    gap: 18px;
+    font-size: var(--fs-lead);
+    max-width: 52ch;
+  }
+  .coll-pieces {
+    padding-block: var(--section);
+  }
+  .coll-pieces__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  .coll-pieces__head h2 {
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+  }
+  .coll-pieces__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px clamp(14px, 1.8vw, 28px);
+  }
+  .coll-next__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-block: clamp(40px, 6vw, 80px);
+    text-decoration: none;
+  }
+  .coll-next__name {
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    flex: 1;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .coll-next__inner:hover .coll-next__name {
+      transform: translateX(16px);
+    }
+  }
+  @media (max-width: 860px) {
+    .coll-hero__grid,
+    .coll-story {
+      grid-template-columns: 1fr;
+    }
+    .coll-hero__grid {
+      min-height: 0;
+    }
+    .coll-hero__pic {
+      height: auto;
+      aspect-ratio: 4 / 4.4;
+      margin-top: -16px;
+    }
+    .coll-hero__script {
+      margin-top: 24px;
+    }
+    .coll-pieces__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 36px 12px;
+    }
+  }
+</style>

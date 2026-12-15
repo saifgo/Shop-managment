@@ -1,0 +1,30 @@
+---
+import { SITE } from '@/lib/site';
+---
+<div class="wrap unavailable" role="status">
+  <p class="script">un instant</p>
+  <h2>La boutique se repose quelques minutes</h2>
+  <p class="lead">Le catalogue ne répond pas pour le moment. Rechargez la page dans un instant, ou appelez l’atelier : nous prenons aussi les commandes par téléphone.</p>
+  <div class="unavailable__actions">
+    <a class="btn" href={Astro.url.pathname}>Recharger</a>
+    <a class="btn btn--ghost" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>
+  </div>
+</div>
+
+<style>
+  .unavailable {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    padding-block: 72px;
+  }
+  .unavailable h2 {
+    font-size: var(--fs-h2);
+    max-width: 18ch;
+  }
+  .unavailable__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

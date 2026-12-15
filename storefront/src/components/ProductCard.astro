@@ -1,0 +1,47 @@
+---
+import ProductCardView from '@/islands/ProductCardView';
+import { mediaUrl, priceRange } from '@/lib/format';
+import type { Product } from '@/lib/types';
+
+interface Props {
+  product: Product;
+  index?: number;
+  eager?: boolean;
+}
+
+const { product, index = 0, eager = false } = Astro.props;
+const tones = ['sage', 'clay', 'sand', 'stone'] as const;
+const tone = tones[index % tones.length];
+
+const images = product.media
+  .map((m) => ({ src: mediaUrl(m), alt: m.alt ?? product.name }))
+  .filter((m): m is { src: string; alt: string } => Boolean(m.src));
+const glazes = product.options.find((o) => o.name.toLowerCase() === 'émail')?.values ?? [];
+const detail = product.options
+  .map((o) => {
+    const n = o.values.length;
+    if (n < 2) return null;
+    const name = o.name.toLowerCase();
+    if (name === 'émail') return `${n} émaux`;
+    if (name === 'taille') return `${n} tailles`;
+    if (name === 'contenance') return `${n} contenances`;
+    return `${n} modèles`;
+  })
+  .filter(Boolean)
+  .join(' · ');
+const variants = product.variants.map((v) => ({ id: v.id, name: v.name, price: v.price, attributes: v.attributes, soldOut: v.availability === 'sold_out' }));
+---
+<div class="card-slot" data-reveal>
+  <ProductCardView
+    client:visible
+    slug={product.slug}
+    name={product.name}
+    priceLabel={priceRange(product)}
+    detail={detail || 'Un seul modèle'}
+    glazes={glazes}
+    variants={variants}
+    images={images}
+    tone={tone}
+    eager={eager}
+  />
+</div>

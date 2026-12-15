@@ -8,6 +8,7 @@ import { PaginationBar } from '@/components/PaginationBar'
 import { QueryState } from '@/components/QueryState'
 import { ResponsiveTable, type ResponsiveTableColumn } from '@/components/ResponsiveTable'
 import { StatusBadge } from '@/components/StatusBadge'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
@@ -36,9 +37,12 @@ const columns: ResponsiveTableColumn<OrderSummary>[] = [
     header: 'Order',
     primary: true,
     cell: (order) => (
-      <Link to={`/admin/orders/${order.id}`} className="font-medium underline-offset-4 hover:underline">
-        {order.reference}
-      </Link>
+      <span className="inline-flex items-center gap-2">
+        <Link to={`/admin/orders/${order.id}`} className="font-medium underline-offset-4 hover:underline">
+          {order.reference}
+        </Link>
+        {order.channel === 'storefront' ? <Badge variant="secondary">Online shop</Badge> : null}
+      </span>
     ),
   },
   {

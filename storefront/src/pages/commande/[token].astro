@@ -1,0 +1,256 @@
+---
+import Base from '@/layouts/Base.astro';
+import { ErpError, trackOrder } from '@/lib/erp';
+import { dt } from '@/lib/format';
+import { clientIp } from '@/lib/http';
+import { SITE } from '@/lib/site';
+import type { TrackedOrder } from '@/lib/types';
+
+const token = Astro.params.token ?? '';
+const thanks = Astro.url.searchParams.has('merci');
+let order: TrackedOrder | null = null;
+let failure: string | null = null;
+
+if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) {
+  return Astro.rewrite('/404');
+}
+try {
+  order = await trackOrder(token, clientIp(Astro.request, Astro.clientAddress));
+} catch (e) {
+  if (e instanceof ErpError && e.status === 404) return Astro.rewrite('/404');
+  failure = e instanceof Error ? e.message : 'Une erreur est survenue.';
+}
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+
+const steps = [
+  { label: 'Reçue', text: 'Votre commande est arrivée à l’atelier.' },
+  { label: 'Confirmée', text: 'Nous vous avons appelé et lancé les pièces.' },
+  { label: 'Prête', text: 'Les pièces sont emballées pour la livraison.' },
+  { label: 'Livrée', text: 'Bonne table, et merci.' },
+];
+const date = (iso: string) => new Date(iso).toLocaleDateString('fr-TN', { day: 'numeric', month: 'long', year: 'numeric' });
+const firstName = order?.customer_name.split(' ')[0] ?? '';
+---
+<Base title={order ? `Commande ${order.reference}` : 'Commande'} noindex>
+  <section class="order wrap" aria-labelledby="page-title" data-clarity-mask="true">
+    {failure || !order ? (
+      <div class="order__fail">
+        <h1 id="page-title">Commande momentanément introuvable</h1>
+        <p class="lead">{failure} Gardez ce lien : il vous permettra de suivre la commande dès que l’atelier répondra.</p>
+        <a class="btn" href={Astro.url.pathname}>Réessayer</a>
+      </div>
+    ) : (
+      <>
+        <div class="order__head">
+          {thanks && <p class="script" data-reveal>merci {firstName}</p>}
+          <h1 id="page-title" data-reveal>{thanks ? 'Commande bien reçue' : `Commande ${order.reference}`}</h1>
+          <p class="lead" data-reveal>
+            {order.cancelled
+              ? 'Cette commande a été annulée. Pour toute question, appelez l’atelier.'
+              : thanks
+                ? `Nous vous appelons très vite pour confirmer les pièces, le délai et la livraison. Gardez votre référence : ${order.reference}.`
+                : `Passée le ${date(order.created_at)}${order.city ? `, livraison à ${order.city}` : ''}.`}
+          </p>
+        </div>
+
+        <div class="order__grid">
+          <div>
+            {!order.cancelled && (
+              <ol class="steps" aria-label="Avancement de la commande">
+                {steps.map((s, i) => (
+                  <li class:list={['step', { 'is-done': i + 1 <= order!.step, 'is-current': i + 1 === order!.step }]} aria-current={i + 1 === order!.step ? 'step' : undefined} data-reveal>
+                    <span class="step__dot" aria-hidden="true"></span>
+                    <div>
+                      <p class="step__label">{s.label}</p>
+                      <p class="step__text">{s.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div class="order__keep" data-reveal>
+              <p><strong>Référence :</strong> {order.reference}</p>
+              <p>Ce lien est personnel : il permet de suivre la commande sans compte. Vous pouvez aussi la retrouver avec sa référence et votre téléphone sur la page <a href="/suivi">Suivre une commande</a>.</p>
+            </div>
+          </div>
+
+          <aside class="summary" aria-label="Contenu de la commande">
+            <h2 class="summary__title">Vos pièces</h2>
+            <ul class="order__items">
+              {order.items.map((it) => (
+                <li>
+                  <span><strong>{it.quantity} ×</strong> {it.product_name}<span class="muted">{it.variant_name}</span></span>
+                  <span class="price">{dt(it.line_total)}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="summary__total"><span>Total TTC</span><strong class="price">{dt(order.total)}</strong></div>
+            <p class="summary__note">Paiement en espèces à la livraison. Frais de livraison confirmés par téléphone.</p>
+            <a class="btn btn--ghost btn--block" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>Appeler l’atelier, {SITE.phone}</a>
+          </aside>
+        </div>
+        <div class="order__more">
+          <a class="btn" href="/boutique">Continuer la visite</a>
+        </div>
+        {thanks && (
+          <script
+            type="application/json"
+            id="purchase-data"
+            set:html={JSON.stringify({
+              transaction_id: order.reference,
+              value: Number(order.total),
+              currency: order.currency,
+              items: order.items.map((it) => ({ item_name: it.product_name, item_variant: it.variant_name, quantity: it.quantity, price: Number(it.line_total) / Math.max(1, it.quantity) })),
+            })}
+          />
+        )}
+      </>
+    )}
+  </section>
+</Base>
+
+<style>
+  .order {
+    padding-block: clamp(40px, 6vw, 88px) var(--section);
+  }
+  .order__head {
+    max-width: 920px;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .order__head h1,
+  .order__fail h1 {
+    font-size: clamp(2.8rem, 6.4vw, 6.4rem);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    margin-bottom: 24px;
+  }
+  .order__fail {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+  }
+  .order__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+  .steps {
+    display: grid;
+    gap: 0;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 18px;
+    padding-bottom: 32px;
+  }
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 28px;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  .step.is-done:not(.is-current):not(:last-child)::before {
+    background: var(--green);
+  }
+  .step__dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--line-strong);
+  }
+  .step.is-done .step__dot {
+    background: var(--green);
+    box-shadow: none;
+  }
+  .step.is-current .step__dot {
+    background: var(--harissa);
+    box-shadow: 0 0 0 6px rgb(163 38 27 / 0.16);
+  }
+  .step__label {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .step:not(.is-done) .step__label {
+    color: var(--ink-2);
+  }
+  .step__text {
+    margin-top: 6px;
+    color: var(--ink-2);
+  }
+  .order__keep {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 22px;
+    background: var(--paper-2);
+    max-width: 60ch;
+  }
+  .order__items {
+    display: grid;
+    gap: 12px;
+  }
+  .order__items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .order__items .muted {
+    display: block;
+    font-size: var(--fs-small);
+  }
+  .order__more {
+    margin-top: clamp(40px, 5vw, 72px);
+  }
+  @media (max-width: 860px) {
+    .order__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { track } from '@/lib/analytics';
+
+  // The order as the ERP recorded it; sent once per reference, then the thank-you flag leaves the URL so a
+  // reload or a shared link does not count the sale twice.
+  const el = document.getElementById('purchase-data');
+  if (el) {
+    const data = JSON.parse(el.textContent || '{}');
+    const key = `tittawin-achat-${data.transaction_id}`;
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(key) === '1' || localStorage.getItem(key) === '1';
+    } catch {
+      /* private mode */
+    }
+    if (!seen && data.transaction_id) {
+      // Prefer the checkout's lines: they carry the variant ids the other events used.
+      try {
+        const lines = JSON.parse(sessionStorage.getItem('tittawin-derniere-commande') || 'null');
+        if (Array.isArray(lines) && lines.length) data.items = lines;
+        sessionStorage.removeItem('tittawin-derniere-commande');
+      } catch {
+        /* keep the ERP lines */
+      }
+      track('purchase', data);
+      try {
+        localStorage.setItem(key, '1');
+      } catch {
+        /* private mode */
+      }
+    }
+    const url = new URL(location.href);
+    url.searchParams.delete('merci');
+    history.replaceState(null, '', url);
+  }
+</script>

@@ -1,0 +1,71 @@
+---
+import Base from '@/layouts/Base.astro';
+---
+<Base title="Page introuvable" noindex>
+  <section class="lost wrap" aria-labelledby="page-title">
+    <div class="lost__text">
+      <p class="script" data-reveal>oups</p>
+      <h1 id="page-title" data-reveal>Cette pièce n’est pas sur l’étagère</h1>
+      <p class="lead" data-reveal>La page a peut-être changé d’adresse, ou la pièce n’est plus en vente.</p>
+      <div class="lost__actions" data-reveal>
+        <a class="btn btn--red" href="/boutique">Voir la boutique</a>
+        <a class="btn btn--ghost" href="/">Accueil</a>
+      </div>
+    </div>
+    <figure class="lost__pic" data-reveal="img">
+      <div class="arch"><img src="/img/bougeoir.webp" alt="Bougeoir en forme de grenade ajourée" width="887" height="1000" /></div>
+    </figure>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 112px);
+    align-items: end;
+    padding-top: clamp(48px, 7vw, 112px);
+  }
+  .lost__text {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+    padding-bottom: clamp(48px, 7vw, 112px);
+  }
+  .lost h1 {
+    font-size: clamp(2.8rem, 6vw, 6rem);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    max-width: 14ch;
+  }
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .lost__pic {
+    margin: 0;
+    background: var(--clay);
+    padding: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0;
+  }
+  .lost__pic .arch {
+    aspect-ratio: 4 / 4.6;
+  }
+  .lost__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 760px) {
+    .lost {
+      grid-template-columns: 1fr;
+    }
+    .lost__text {
+      padding-bottom: 0;
+    }
+    .lost__pic {
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: 16vw;
+    }
+  }
+</style>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tittawin · Céramique faite main à Nabeul</title>
+  <meta name="description" content="Tittawin, atelier de céramique d'Elkwania à Nabeul. Pièces tournées, émaillées et décorées à la main : collections 2026 Piment et Grenade, prix et commande.">
+  <meta name="theme-color" content="#F5F0EA">
+  <meta property="og:title" content="Tittawin · Céramique faite main à Nabeul">
+  <meta property="og:description" content="Collections 2026 : Piment et Grenade. Chaque piment, chaque grenade modelé à la main.">
+  <meta property="og:image" content="img/hero.webp">
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#catalogue">Aller au catalogue</a>
+
+  <header class="nav">
+    <a class="nav__mark" href="#top" aria-label="Tittawin, accueil"><img class="logo" src="img/logo.png" alt="Tittawin handmade" width="900" height="490"></a>
+    <nav aria-label="Principale">
+      <ul>
+        <li><a href="#atelier">L’atelier</a></li>
+        <li><a href="#catalogue">Catalogue</a></li>
+        <li class="nav__wide"><a href="#emaux">Les émaux</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--small" href="#commande">Commander</a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__text">
+        <h1 id="hero-title" data-hero>Céramique faite main à Nabeul</h1>
+        <p class="hero__lead" data-hero>Chaque piment, chaque grenade est modelé un par un et posé sur la terre encore fraîche, dans l’atelier de Rahma Bouaoun à Elkwania.</p>
+        <div class="hero__actions" data-hero>
+          <a class="btn" href="#catalogue">Voir les {{TOTAL_PIECES}} pièces</a>
+          <a class="link" href="tel:{{PHONE}}">{{PHONE}}</a>
+        </div>
+        <p class="hero__note" data-hero>Nouvelles collections 2026 : Piment et Grenade.</p>
+      </div>
+      <div class="hero__arch arch" aria-hidden="false">
+        <img class="hero__img" src="img/hero.webp" alt="Assiette, bol et porte-couverts blancs ornés de piments rouges modelés à la main, avec des couverts dorés" width="1350" height="1800" fetchpriority="high">
+      </div>
+    </section>
+
+    <!-- ATELIER -->
+    <section class="atelier" id="atelier" aria-labelledby="atelier-title">
+      <div class="atelier__panel">
+        <div class="atelier__left">
+          <h2 id="atelier-title" data-reveal>Tittawin veut dire « les yeux »</h2>
+          <figure class="atelier__portrait arch" data-reveal>
+            <img src="img/rahma.webp" alt="Une main tient une boîte grenade rouge au-dessus des caisses de pièces de l’atelier" width="461" height="1000" loading="lazy" decoding="async">
+          </figure>
+        </div>
+        <div class="atelier__right">
+          <div class="atelier__block" data-reveal>
+            <h3>Des pièces à regarder</h3>
+            <p>En amazigh, tittawin veut dire « les yeux », et par image « les sources ». Des pièces à regarder avant de s’en servir. Chaque pièce est tournée, émaillée et décorée à la main dans notre atelier d’Elkwania, à Nabeul.</p>
+          </div>
+          <div class="atelier__block" data-reveal>
+            <h3>Rahma Bouaoun, céramiste</h3>
+            <blockquote>
+              <p>Mes mains ont connu la terre avant de savoir la nommer. Je ne cherche pas la pièce parfaite. Je cherche celle qui garde la trace d’une main, pour qu’elle rejoigne la vôtre : à votre table, à l’heure du café, les jours de fête.</p>
+            </blockquote>
+          </div>
+          <div class="atelier__block" data-reveal>
+            <h3>Primée à Nabeul</h3>
+            <p>Lauréate du concours Artiterroir de Nabeul en 2025, troisième prix en 2026 pour une figue de barbarie en céramique.</p>
+          </div>
+          <a class="btn btn--light" href="#commande" data-reveal>Écrire à l’atelier</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOGUE -->
+    <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="catalogue__head" data-reveal>
+        <h2 id="catalogue-title">Le catalogue 2026</h2>
+        <p>Deux collections, un seul geste. Appuyez sur <span class="plus-inline" aria-hidden="true">+</span> pour composer votre table : votre sélection devient un bon de commande à envoyer à l’atelier.</p>
+      </div>
+      <nav class="jump" aria-label="Collections">
+        <a href="#piment">Piment</a>
+        <a href="#grenade">Grenade</a>
+      </nav>
+{{COLLECTIONS}}
+    </section>
+
+    <!-- EMAUX / GALLERY -->
+    <section class="emaux" id="emaux" aria-labelledby="emaux-title">
+      <div class="emaux__text" data-reveal>
+        <h2 id="emaux-title">Jamais tout à fait la même</h2>
+        <p>Le piment et la grenade sont modelés un par un et posés sur la terre encore fraîche : aucune pièce n’est tout à fait la même que sa voisine. De légères différences de taille, de forme et de couleur font le charme de chacune.</p>
+        <p>Chaque grenade décorative existe en quatre émaux : rouge, vert, blanc ou orange. Dites-nous la couleur en commandant.</p>
+        <figure class="emaux__four">
+          <img src="img/quatre-emaux.webp" alt="Quatre grenades décoratives : rouge, verte, blanche tachetée et orange" width="1000" height="411" loading="lazy" decoding="async">
+          <figcaption>Les quatre émaux de la grenade décorative.</figcaption>
+        </figure>
+      </div>
+      <figure class="frame" data-reveal>
+        <button class="frame__stage arch" type="button" aria-label="Pièce suivante">
+            {{GALLERY}}
+        </button>
+        <figcaption class="frame__cap" aria-live="polite">{{FIRST_CAPTION}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- TABLE PHOTO -->
+    <figure class="table-photo" data-reveal>
+      <div class="table-photo__img"><img src="img/jasmin.webp" alt="Tasse de café, sucrier et cafetière blancs décorés de fleurs de jasmin et de feuilles vertes en relief" width="1600" height="720" loading="lazy" decoding="async"></div>
+      <figcaption>Service au jasmin, l’heure du café à l’atelier.</figcaption>
+    </figure>
+
+    <!-- COMMANDE -->
+    <section class="commande" id="commande" aria-labelledby="commande-title">
+      <form class="coupon" id="coupon" action="https://wa.me/{{PHONE_RAW}}" method="get" target="_blank" data-phone="{{PHONE_RAW}}">
+        <div class="coupon__left">
+          <h2 id="commande-title">Une pièce vous plaît ?</h2>
+          <p>Appelez-nous ou écrivez-nous : nous répondons à chaque message et préparons les commandes à l’atelier.</p>
+          <dl class="coupon__contact">
+            <div><dt>Téléphone</dt><dd><a href="tel:{{PHONE}}">{{PHONE}}</a></dd></div>
+            <div><dt>Facebook</dt><dd><a href="{{FACEBOOK}}" target="_blank" rel="noopener">Tittawin, sur Facebook</a></dd></div>
+            <div><dt>Atelier</dt><dd>Elkwania, Nabeul, Tunisie</dd></div>
+          </dl>
+        </div>
+        <div class="coupon__perf" aria-hidden="true"></div>
+        <div class="coupon__right">
+          <h3 class="coupon__title">Votre bon de commande</h3>
+          <div class="slip" aria-live="polite">
+            <p class="slip__empty">Aucune pièce pour l’instant. Ajoutez-en depuis le catalogue avec <span class="plus-inline" aria-hidden="true">+</span>, ou écrivez-nous directement.</p>
+            <ul class="slip__list"></ul>
+            <p class="slip__total" hidden><span>Total</span> <strong><span class="slip__sum">0</span> DT</strong></p>
+          </div>
+          <label class="sr" for="f-name">Votre nom</label>
+          <input id="f-name" name="nom" type="text" autocomplete="name" placeholder="Votre nom">
+          <label class="sr" for="f-city">Votre ville</label>
+          <input id="f-city" name="ville" type="text" autocomplete="address-level2" placeholder="Votre ville">
+          <label class="sr" for="f-note">Un mot pour l’atelier</label>
+          <input id="f-note" name="note" type="text" placeholder="Un mot pour l’atelier (émail, date…)">
+          <input type="hidden" name="text" value="">
+          <button class="submit" type="submit">Envoyer sur WhatsApp</button>
+          <button class="copy" type="button">Copier le message pour Facebook</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- floating selection bar -->
+  <a class="tray is-empty" href="#commande" aria-live="polite">
+    <span class="tray__count"><span class="tray__n">0</span> pièce<span class="tray__s">s</span></span>
+    <span class="tray__sum"><span class="tray__dt">0</span> DT</span>
+    <span class="tray__go">Voir le bon</span>
+  </a>
+
+  <footer class="foot">
+    <img class="foot__mark" src="img/logo-cream.png" alt="Tittawin handmade" width="900" height="490" loading="lazy">
+    <div class="foot__cols">
+      <div>
+        <h2 class="foot__h">Piment</h2>
+        <ul><li><a href="#tajines-blancs">Tajines</a></li><li><a href="#assiettes-blanches">Assiettes</a></li><li><a href="#tebsi-blanc">Tebsi</a></li><li><a href="#tasse-faconnee">Tasses</a></li></ul>
+      </div>
+      <div>
+        <h2 class="foot__h">Grenade</h2>
+        <ul><li><a href="#tajine-grenade">Tajines</a></li><li><a href="#bougeoir">Bougeoir</a></li><li><a href="#service-cafe">Service à café</a></li><li><a href="#grenade-deco">Grenades décoratives</a></li></ul>
+      </div>
+      <div class="foot__contact">
+        <h2 class="foot__h">L’atelier</h2>
+        <p>Elkwania, Nabeul, Tunisie<br><a href="tel:{{PHONE}}">{{PHONE}}</a><br><a href="{{FACEBOOK}}" target="_blank" rel="noopener">Tittawin, sur Facebook</a></p>
+      </div>
+      <p class="foot__note">Prix en dinars tunisiens. Pièces faites main : de légères différences de taille, de forme et de couleur font le charme de chacune.</p>
+    </div>
+    <div class="foot__last">
+      <p>© 2026 Tittawin Handmade</p>
+      <a class="btn btn--light btn--small" href="#top">Haut de page</a>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

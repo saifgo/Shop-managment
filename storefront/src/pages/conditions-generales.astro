@@ -1,0 +1,33 @@
+---
+import Prose from '@/layouts/Prose.astro';
+import { SITE } from '@/lib/site';
+
+export const prerender = true;
+---
+<Prose title="Conditions de vente" lead="Les règles simples qui encadrent une commande passée sur tittawin.com.">
+  <h2>Le vendeur</h2>
+  <p>Les pièces sont vendues par Tittawin Handmade, atelier de céramique de {SITE.founder}, {SITE.address}. Téléphone : {SITE.phone}.</p>
+
+  <h2>Les pièces</h2>
+  <p>Les pièces sont façonnées et décorées à la main. Les photos sont aussi fidèles que possible ; la taille, la forme et la couleur peuvent varier légèrement d’une pièce à l’autre.</p>
+
+  <h2>Les prix</h2>
+  <p>Les prix sont affichés en dinars tunisiens, toutes taxes comprises, hors frais de livraison. Le prix retenu est celui affiché au moment de la commande.</p>
+
+  <h2>La commande</h2>
+  <p>La commande se passe sans compte : vous indiquez vos pièces, vos coordonnées et votre adresse. Elle devient ferme après l’appel de confirmation de l’atelier, qui précise le délai et les frais de livraison. Vous pouvez l’annuler sans frais jusqu’à cette confirmation.</p>
+
+  <h2>Le paiement</h2>
+  <p>Le paiement se fait en espèces, à la livraison. Aucune donnée bancaire n’est demandée sur le site.</p>
+
+  <h2>La livraison</h2>
+  <p>Les modalités sont détaillées sur la page <a href="/livraison-retours">Livraison et retours</a>.</p>
+
+  <h2 id="donnees">Vos données</h2>
+  <p>Votre nom, votre téléphone, votre e-mail et votre adresse servent uniquement à préparer, confirmer et livrer votre commande. Ils ne sont ni vendus ni partagés. Pour les consulter ou les faire supprimer, appelez l’atelier.</p>
+  <p>Le site garde votre panier et, si vous avez commandé, vos coordonnées dans la mémoire de votre navigateur, pour vous éviter de les ressaisir.</p>
+
+  <h2 id="mesure">Mesure d’audience</h2>
+  <p>Seulement si vous l’acceptez, le site utilise Google Analytics (via Firebase) et Microsoft Clarity pour mesurer sa fréquentation : pages vues, pièces consultées, ajouts au panier, commandes passées, et des enregistrements anonymisés de navigation. Les champs du formulaire de commande et le détail de vos commandes sont masqués dans ces enregistrements. Ces outils déposent des cookies de mesure ; aucun cookie publicitaire n’est utilisé.</p>
+  <p>Vous pouvez changer d’avis à tout moment avec le lien « Mesure d’audience » en bas de chaque page.</p>
+</Prose>

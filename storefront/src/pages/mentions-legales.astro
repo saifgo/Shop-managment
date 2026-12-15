@@ -1,0 +1,21 @@
+---
+import Prose from '@/layouts/Prose.astro';
+import { CREDITS, SITE } from '@/lib/site';
+
+export const prerender = true;
+---
+<Prose title="Mentions légales" lead="Qui édite ce site, et d’où viennent ses images.">
+  <h2>Éditeur</h2>
+  <p>Tittawin Handmade, atelier de céramique de {SITE.founder}, {SITE.address}. Téléphone : {SITE.phone}.</p>
+
+  <h2>Photographies</h2>
+  <p>Les photographies des pièces sont celles de l’atelier Tittawin. Les photographies de Nabeul sont publiées sous licence libre :</p>
+  <ul>
+    {CREDITS.map((c) => (
+      <li><a href={c.page} target="_blank" rel="noopener">{c.title}</a>, {c.creator}, <a href={c.licenceUrl} target="_blank" rel="noopener">{c.licence}</a>.</li>
+    ))}
+  </ul>
+
+  <h2>Typographies</h2>
+  <p>Fraunces, Instrument Sans et Mrs Saint Delafield, sous licence SIL Open Font License.</p>
+</Prose>

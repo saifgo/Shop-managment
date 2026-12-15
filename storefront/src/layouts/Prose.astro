@@ -1,0 +1,92 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  description?: string;
+  updated?: string;
+}
+const { title, lead, description, updated } = Astro.props;
+---
+<Base title={title} description={description ?? lead}>
+  <PageHead title={title} lead={lead} />
+  <section class="wrap prose-wrap" aria-label={title}>
+    <aside class="prose-aside">
+      <nav aria-label="Pages d’aide">
+        <ul>
+          <li><a href="/livraison-retours" aria-current={Astro.url.pathname === '/livraison-retours' ? 'page' : undefined}>Livraison et retours</a></li>
+          <li><a href="/conditions-generales" aria-current={Astro.url.pathname === '/conditions-generales' ? 'page' : undefined}>Conditions de vente</a></li>
+          <li><a href="/mentions-legales" aria-current={Astro.url.pathname === '/mentions-legales' ? 'page' : undefined}>Mentions légales</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+      {updated && <p class="muted">Mis à jour le {updated}.</p>}
+    </aside>
+    <div class="prose">
+      <slot />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prose-wrap {
+    display: grid;
+    grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 120px);
+    padding-block: clamp(40px, 5vw, 72px) var(--section);
+  }
+  .prose-aside {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    display: grid;
+    gap: 24px;
+    font-size: var(--fs-small);
+  }
+  .prose-aside li + li {
+    margin-top: 10px;
+  }
+  .prose-aside a {
+    text-decoration: none;
+  }
+  .prose-aside a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--harissa);
+  }
+  .prose {
+    max-width: 68ch;
+  }
+  .prose :global(h2) {
+    font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+    margin: 48px 0 16px;
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    font-size: 1.0625rem;
+  }
+  .prose :global(p + p) {
+    margin-top: 14px;
+  }
+  .prose :global(ul) {
+    list-style: disc;
+    padding-left: 1.2em;
+    margin-top: 12px;
+  }
+  .prose :global(li + li) {
+    margin-top: 6px;
+  }
+  @media (max-width: 860px) {
+    .prose-wrap {
+      grid-template-columns: 1fr;
+    }
+    .prose-aside {
+      position: static;
+      order: 2;
+    }
+  }
+</style>

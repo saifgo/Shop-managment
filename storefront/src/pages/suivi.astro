@@ -1,0 +1,42 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import TrackLookup from '@/islands/TrackLookup';
+import { SITE } from '@/lib/site';
+---
+<Base title="Suivre une commande" description="Retrouvez votre commande Tittawin avec sa référence et votre numéro de téléphone." noindex>
+  <PageHead title="Suivre une commande" lead="La référence figure sur la page de confirmation, au format ORD-AAAAMMJJ-0000." />
+  <section class="wrap track" aria-labelledby="track-title">
+    <div class="track__form">
+      <h2 id="track-title" class="sr-only">Rechercher une commande</h2>
+      <TrackLookup client:load />
+    </div>
+    <div class="track__aside" data-reveal>
+      <p class="script">une question ?</p>
+      <p>Pas de référence sous la main ? Appelez l’atelier au <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a> ou écrivez-nous sur <a href={SITE.whatsapp} target="_blank" rel="noopener">WhatsApp</a> avec le nom utilisé pour la commande.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .track {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 120px);
+    padding-block: clamp(40px, 5vw, 72px) var(--section);
+  }
+  .track__aside {
+    align-self: start;
+    padding: 28px;
+    background: var(--paper-2);
+    max-width: 460px;
+  }
+  .track__aside p + p {
+    margin-top: 12px;
+  }
+  @media (max-width: 860px) {
+    .track {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

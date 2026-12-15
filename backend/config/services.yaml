@@ -8,6 +8,8 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.jwt_secret: '%env(APP_SECRET)%'
+    # The company the public shop sells for (single-company install: the seeded default).
+    storefront_default_company: '01ARZ3NDEKTSV4RRFFQ69G5FAV'
 
 services:
     # default configuration for services in *this* file

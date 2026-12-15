@@ -1,0 +1,218 @@
+---
+import CartButton from '@/islands/CartButton';
+import { NAV, SITE } from '@/lib/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<div class="announce">
+  <p class="wrap announce__inner">
+    <span>Paiement à la livraison, sans compte</span>
+    <span class="announce__sep announce__wide" aria-hidden="true"></span>
+    <span class="announce__wide">Chaque commande est confirmée par téléphone</span>
+    <span class="announce__sep announce__phone" aria-hidden="true"></span>
+    <a class="announce__phone" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>
+  </p>
+</div>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/" aria-label="Tittawin, accueil">
+      <img src="/img/logo.png" alt="" width="900" height="490" />
+    </a>
+    <nav class="site-nav" aria-label="Principale">
+      <ul>
+        {NAV.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="site-header__end">
+      <a class="site-header__track" href="/suivi" aria-current={isCurrent('/suivi') ? 'page' : undefined}>Suivre une commande</a>
+      <CartButton client:load />
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span class="sr-only">Menu</span>
+        <span class="menu-toggle__bar" aria-hidden="true"></span>
+        <span class="menu-toggle__bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <nav id="menu" class="mobile-menu" aria-label="Menu">
+    <ul class="wrap">
+      <li><a href="/">Accueil</a></li>
+      {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      <li><a href="/suivi">Suivre une commande</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .announce {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-small);
+  }
+  .announce__inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 38px;
+  }
+  .announce a {
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .announce__sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--clay);
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 76px;
+    gap: 24px;
+  }
+  .brand {
+    justify-self: start;
+  }
+  .brand img {
+    width: 104px;
+    height: auto;
+  }
+  .site-nav ul {
+    display: flex;
+    gap: clamp(18px, 2.4vw, 40px);
+  }
+  .site-nav a,
+  .site-header__track {
+    position: relative;
+    text-decoration: none;
+    font-weight: 500;
+    padding-block: 8px;
+  }
+  .site-nav a::after,
+  .site-header__track::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 1.5px;
+    background: var(--harissa);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .site-nav a[aria-current='page']::after,
+  .site-header__track[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover::after,
+    .site-header__track:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+  .site-header__end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+  }
+  .menu-toggle {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper-2);
+    place-content: center;
+    gap: 6px;
+  }
+  .menu-toggle__bar {
+    display: block;
+    width: 18px;
+    height: 1.6px;
+    background: var(--ink);
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bar:first-of-type {
+    transform: translateY(3.8px) rotate(45deg);
+  }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bar:last-of-type {
+    transform: translateY(-3.8px) rotate(-45deg);
+  }
+  .mobile-menu {
+    display: none;
+  }
+  @media (max-width: 1080px) {
+    .site-header__track,
+    .announce__wide {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .announce__phone {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .site-header__inner {
+      grid-template-columns: auto 1fr;
+      min-height: 66px;
+    }
+    .site-nav {
+      display: none;
+    }
+    .brand img {
+      width: 88px;
+    }
+    .menu-toggle {
+      display: grid;
+    }
+    .site-header__end {
+      gap: 10px;
+    }
+    .mobile-menu {
+      display: block;
+      position: absolute;
+      inset: 100% 0 auto;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+      transition:
+        clip-path 420ms var(--ease-out),
+        visibility 0s linear 420ms;
+    }
+    .mobile-menu[data-open] {
+      clip-path: inset(0 0 0 0);
+      visibility: visible;
+      transition: clip-path 420ms var(--ease-out);
+    }
+    .mobile-menu ul {
+      padding-block: 12px 28px;
+    }
+    .mobile-menu a {
+      display: block;
+      padding: 12px 0;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

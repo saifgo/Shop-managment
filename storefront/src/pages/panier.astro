@@ -1,0 +1,54 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import CartPage from '@/islands/CartPage';
+import { allProducts } from '@/lib/erp';
+import type { Product } from '@/lib/types';
+
+let suggestions: Product[] = [];
+try {
+  const products = await allProducts();
+  const picks = ['bougeoir-grenade', 'tasse-anse-piment', 'grenade-decorative', 'huilier-piment'];
+  suggestions = picks.map((slug) => products.find((p) => p.slug === slug)).filter((p): p is Product => Boolean(p));
+} catch {
+  suggestions = [];
+}
+---
+<Base title="Votre panier" noindex>
+  <PageHead title="Votre panier" lead="Les prix sont recalculés par l’atelier à chaque modification. Rien n’est payé avant la livraison." />
+  <section class="wrap page-body" aria-label="Contenu du panier">
+    <CartPage client:load />
+  </section>
+  {suggestions.length > 0 && (
+    <section class="wrap more" aria-labelledby="more-title">
+      <h2 id="more-title" data-reveal>Pour compléter la table</h2>
+      <div class="more__grid" data-reveal-group>
+        {suggestions.map((p, i) => <ProductCard product={p} index={i + 1} eager={i < 2} />)}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(32px, 4vw, 56px) clamp(64px, 8vw, 120px);
+  }
+  .more {
+    padding-bottom: var(--section);
+  }
+  .more h2 {
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .more__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px clamp(12px, 1.6vw, 24px);
+  }
+  @media (max-width: 860px) {
+    .more__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

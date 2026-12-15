@@ -8,6 +8,7 @@ Modular monolith ERP for commerce, inventory, production, and finance.
 |----------|-------------------------------------|
 | Backend  | Symfony 7.4 LTS, PHP 8.3+, DDD      |
 | Frontend | React 19, Vite 8, TypeScript      |
+| Shop     | Astro 7 (SSR) + React islands, `storefront/` |
 | Database | PostgreSQL 18                     |
 | Cache    | Redis 7                             |
 | Storage  | MinIO (S3-compatible)               |
@@ -54,6 +55,12 @@ docker compose up -d --build
 
 Open `http://localhost:8080` (or the host and `HTTP_PORT` from `.env`). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for backups, mail, and the production checklist.
 
+The public shop runs as its own service, `storefront` (port 4321), and reads the ERP over the internal
+network. On Coolify, point `portal.tittawin.com` at `proxy:80` and `tittawin.com` at `storefront:4321`, then
+load the catalogue once: `docker compose exec api php bin/console app:seed-storefront`. Locally the shop is
+on `http://localhost:4321`. Audience measurement (Google Analytics via Firebase, Microsoft Clarity) is set
+with the `FIREBASE_*` and `CLARITY_PROJECT_ID` variables in `.env`. See [docs/storefront-plan.md](docs/storefront-plan.md).
+
 ## Demo Credentials
 
 | Context  | URL                 | Account                               |
@@ -99,6 +106,16 @@ npm run lint
 npm run typecheck
 npm run build
 npm run test:e2e    # Playwright (requires frontend dev server or preview)
+```
+
+### Storefront only
+
+```bash
+cd storefront        # Node 22.23+ or 24
+cp .env.example .env # STORE_API_URL points at the API (http://localhost:8080 by default stack)
+npm install
+npm run dev          # http://localhost:4321
+npm run build        # type-check + build
 ```
 
 ## Workshop costing

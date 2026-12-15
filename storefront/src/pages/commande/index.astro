@@ -1,0 +1,22 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Checkout from '@/islands/Checkout';
+---
+<Base title="Commander" noindex>
+  <PageHead
+    title="Votre commande"
+    script="presque fini"
+    lead="Sans compte et sans paiement en ligne : laissez vos coordonnées, l’atelier vous appelle pour confirmer."
+    crumbs={[{ href: '/panier', label: 'Panier' }]}
+  />
+  <section class="wrap page-body" aria-label="Formulaire de commande">
+    <Checkout client:load />
+  </section>
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(32px, 4vw, 56px) var(--section);
+  }
+</style>

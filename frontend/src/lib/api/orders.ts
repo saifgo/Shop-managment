@@ -35,6 +35,8 @@ export interface OrderSummary {
   id: string
   reference: string
   status: string
+  /** 'storefront' for orders placed on the public shop (tittawin.com), 'admin' for orders entered here. */
+  channel?: 'admin' | 'storefront'
   customer_id: string
   customer_name: string
   currency: string

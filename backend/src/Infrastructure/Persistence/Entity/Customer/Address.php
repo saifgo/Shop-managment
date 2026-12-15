@@ -103,6 +103,11 @@ class Address
         return $this->isDefault;
     }
 
+    public function markDefault(bool $isDefault): void
+    {
+        $this->isDefault = $isDefault;
+    }
+
     public function update(
         string $type,
         string $line1,
