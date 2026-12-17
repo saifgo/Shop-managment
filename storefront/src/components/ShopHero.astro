@@ -1,0 +1,210 @@
+---
+import WorkshopSeal from './WorkshopSeal.astro';
+
+interface Props {
+  collections: string[];
+}
+
+const { collections } = Astro.props;
+const collectionLink = (slug: string) => collections.includes(slug) ? `/collections/${slug}` : '/boutique';
+const slides = [
+  { src: '/img/hero.webp', alt: 'Assiettes et bol blancs aux piments rouges en relief, avec des couverts dorés', label: 'Collection Piment', href: collectionLink('piment') },
+  { src: '/img/rahma.webp', alt: 'Boîte en forme de grenade rouge dans la main de la céramiste', label: 'Collection Grenade', href: collectionLink('grenade') },
+  { src: '/img/jasmin.webp', alt: 'Tasses blanches ornées de fleurs de jasmin sur la table de travail', label: 'Dans l’atelier', href: '/atelier' },
+];
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="intro">
+    <div class="copy">
+      <p class="kicker">
+        <svg width="38" height="28" viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M1 20h36M5 24h28M10 20a9 9 0 0 1 18 0M19 1v6M5.8 6.8l4.5 4.4m17.5 0 4.4-4.4M2 13l4.5 2m25 0 4.5-2M12 4l1.6 3.6M26 4l-1.6 3.6"/>
+        </svg>
+        Atelier Tittawin
+      </p>
+      <h1 id="hero-title">Céramique <em>de Nabeul</em></h1>
+      <p class="description">Des pièces pour la table et la maison, façonnées et décorées à la main par Rahma Bouaoun à Elkwania.</p>
+      <a class="btn btn--light" href="/boutique">
+        Découvrir la boutique
+        <svg width="23" height="20" viewBox="0 0 24 20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M1 10h21m-7-7 7 7-7 7"/></svg>
+      </a>
+    </div>
+    <WorkshopSeal />
+  </div>
+  <div class="gallery" role="group" aria-label="Les collections et l’atelier" aria-roledescription="carrousel" data-gallery>
+    <div aria-live="polite" aria-atomic="true">
+      {slides.map((slide, i) => (
+        <a class="slide" href={slide.href} aria-hidden={i !== 0 ? 'true' : undefined} tabindex={i !== 0 ? -1 : undefined}>
+          <img src={slide.src} alt={slide.alt} fetchpriority={i === 0 ? 'high' : 'low'} />
+          <span class="caption">
+            {slide.label}
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>
+          </span>
+        </a>
+      ))}
+    </div>
+    <div class="controls" hidden>
+      <button type="button" aria-label="Photo précédente" data-offset="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg>
+      </button>
+      <button type="button" aria-label="Photo suivante" data-offset="1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  if (gallery) {
+    const slides = gallery.querySelectorAll<HTMLAnchorElement>('.slide');
+    let index = 0;
+    const controls = gallery.querySelector<HTMLElement>('.controls')!;
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => {
+        slides[index].setAttribute('aria-hidden', 'true');
+        slides[index].tabIndex = -1;
+        index = (index + Number(button.dataset.offset) + slides.length) % slides.length;
+        slides[index].removeAttribute('aria-hidden');
+        slides[index].removeAttribute('tabindex');
+      });
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    background: #193f33;
+    color: var(--cream);
+  }
+  .intro {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: clamp(550px, 45vw, 760px);
+    padding: clamp(62px, 6.5vw, 104px) 5vw clamp(68px, 7vw, 110px) max(6.4vw, (100vw - 1360px) / 2);
+  }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 560;
+    text-transform: uppercase;
+    font-size: .79rem;
+    letter-spacing: .19em;
+    color: #f2d7a7;
+  }
+  h1 {
+    margin: clamp(22px, 2.1vw, 34px) 0;
+    font-size: clamp(3.5rem, 7.05vw, 7.7rem);
+    font-weight: 350;
+    letter-spacing: -.032em;
+    font-variation-settings: 'opsz' 80;
+    line-height: 1;
+  }
+  em {
+    display: block;
+    font-weight: 340;
+    letter-spacing: -.035em;
+    word-spacing: .05em;
+  }
+  .description {
+    max-width: 39ch;
+    color: #f4eee2;
+    font-size: clamp(1.05rem, 1.33vw, 1.32rem);
+    line-height: 1.55;
+  }
+  .btn {
+    color: var(--green-deep);
+    margin-top: clamp(28px, 2.65vw, 44px);
+    padding-inline: 26px;
+    min-height: 54px;
+    gap: 24px;
+  }
+  .btn svg, .caption svg {
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .gallery {
+    --inset: clamp(22px, 2.8vw, 56px);
+    position: relative;
+    isolation: isolate;
+    background: #bcb29f;
+  }
+  .slide, .slide::after, img {
+    position: absolute;
+    inset: 0;
+  }
+  .slide {
+    transition: opacity .48s ease;
+    color: white;
+  }
+  .slide[aria-hidden] {
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .slide::after {
+    content: '';
+    background: linear-gradient(transparent 64%, rgb(29 18 9 / .68));
+  }
+  .slide:focus-visible {
+    outline-offset: -5px;
+    outline-color: white;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .slide:not(:first-child) img { object-position: center; }
+  .caption, .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: absolute;
+    bottom: var(--inset);
+    z-index: 1;
+    min-height: 46px;
+  }
+  .caption {
+    left: var(--inset);
+    font-size: 1.07rem;
+    font-weight: 540;
+  }
+  .controls { right: var(--inset); gap: 10px; }
+  button {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / .8);
+    border-radius: 50%;
+    background: rgb(30 25 15 / .12);
+    color: white;
+    transition: color .2s, background .2s, transform .2s;
+  }
+  button:active { transform: scale(.94); }
+  button:focus-visible, .btn:focus-visible { outline-color: var(--cream); }
+  @media (hover: hover) {
+    button:hover { color: var(--green-deep); background: var(--cream); }
+    .slide:hover svg { transform: translate(2px, -2px); }
+    .btn:hover svg { transform: translateX(4px); }
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .intro { min-height: auto; padding: 40px 7vw 52px; }
+    .kicker { font-size: .7rem; gap: 10px; }
+    .kicker svg { width: 32px; }
+    h1 { font-size: clamp(3.25rem, 14vw, 5rem); margin: 16px 0 20px; }
+    .description { font-size: 1rem; max-width: 42ch; }
+    .btn { margin-top: 24px; min-height: 48px; padding-inline: 20px; font-size: .94rem; gap: 16px; }
+    .gallery { height: min(92vw, 490px); --inset: 5vw; }
+    .caption { font-size: .93rem; gap: 8px; }
+    .controls { gap: 7px; }
+    button { width: 44px; height: 44px; }
+  }
+</style>

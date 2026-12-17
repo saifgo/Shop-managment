@@ -18,6 +18,32 @@ export interface CardImage {
   alt: string;
 }
 
+function CardPhoto({ image, active, eager }: { image: CardImage; active: boolean; eager: boolean }) {
+  const [attempt, setAttempt] = useState(0);
+  if (attempt > 1) {
+    return active ? <span className="pcard__unavailable">Photo indisponible</span> : null;
+  }
+
+  // A slow ERP image may have failed before this card hydrated. Retry it once.
+  const retry = () => setAttempt(attempt + 1);
+  return (
+    <img
+      key={attempt}
+      ref={(node) => { if (node?.complete && !node.naturalWidth) retry(); }}
+      onError={retry}
+      src={image.src}
+      alt={active ? image.alt : ''}
+      aria-hidden={active ? undefined : true}
+      className="pcard__img"
+      data-on={active || undefined}
+      width={600}
+      height={750}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  );
+}
+
 interface Props {
   slug: string;
   name: string;
@@ -88,19 +114,9 @@ export default function ProductCardView({ slug, name, priceLabel, detail, glazes
         <div className="pcard__tile">
           <span className="pcard__niche" aria-hidden="true" />
           {images.map((img, i) => (
-            <img
-              key={img.src}
-              src={img.src}
-              alt={i === shown ? img.alt : ''}
-              aria-hidden={i === shown ? undefined : true}
-              className="pcard__img"
-              data-on={i === shown || undefined}
-              width={600}
-              height={750}
-              loading={eager && i === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
+            <CardPhoto key={img.src} image={img} active={i === shown} eager={Boolean(eager && i === 0)} />
           ))}
+          {!images.length && <span className="pcard__unavailable">Photo indisponible</span>}
         </div>
         <div className="pcard__meta">
           <h3 className="pcard__name">{name}</h3>

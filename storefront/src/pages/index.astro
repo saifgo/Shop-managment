@@ -1,9 +1,12 @@
 ---
+import '@fontsource-variable/fraunces/full-italic.css';
 import Base from '@/layouts/Base.astro';
+import ShopHero from '@/components/ShopHero.astro';
+import ShopServices from '@/components/ShopServices.astro';
 import ProductCard from '@/components/ProductCard.astro';
 import ShopUnavailable from '@/components/ShopUnavailable.astro';
 import { getCatalog } from '@/lib/erp';
-import { dt } from '@/lib/format';
+import { dt, plural } from '@/lib/format';
 import { SITE } from '@/lib/site';
 import type { Catalog } from '@/lib/types';
 
@@ -16,24 +19,20 @@ try {
 
 const collections = catalog?.collections ?? [];
 const products = collections.flatMap((c) => c.products);
-const pieceCount = products.reduce((n, p) => n + p.variants.length, 0);
-const signature = ['tajine-piment', 'plateau-rond-grenade', 'vide-poche-hendi', 'bougeoir-grenade', 'tasse-faconnee', 'grenade-decorative']
+const signature = ['tajine-piment', 'plateau-rond-grenade', 'vide-poche-hendi', 'bougeoir-grenade'];
+const featured = signature
   .map((slug) => products.find((p) => p.slug === slug))
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
-const featured = signature.length >= 3 ? signature : products.slice(0, 6);
-
-const minPrice = (slug: string) => {
-  const c = collections.find((x) => x.slug === slug);
-  if (!c) return null;
-  const prices = c.products.map((p) => Number(p.price_from)).filter((n) => n > 0);
-  return prices.length ? Math.min(...prices) : null;
-};
+const selection = [...featured, ...products.filter((p) => !signature.includes(p.slug))].slice(0, 4);
+const grenade = products.find((p) => p.slug === 'grenade-decorative');
 const tiles = [
-  { slug: 'piment', name: 'Piment', image: '/img/assiettes-vertes.webp', alt: 'Assiette et bol verts ornés de piments rouges modelés à la main', line: 'Le piment rouge du Cap Bon, en relief sur émail blanc ou vert.' },
-  { slug: 'grenade', name: 'Grenade', image: '/img/plateau-grenade.webp', alt: 'Plateau rond rouge, grains de grenade en relief', line: 'La grenade en rouge profond : sa couronne, ses grains, ses feuilles.' },
-].map((t) => {
-  const c = collections.find((x) => x.slug === t.slug);
-  return { ...t, models: c?.product_count ?? 0, from: minPrice(t.slug) };
+  { slug: 'piment', image: '/img/assiettes-vertes.webp', alt: 'Assiette et bol verts ornés de piments rouges', line: 'Le piment du Cap Bon, posé sur la terre encore fraîche.' },
+  { slug: 'grenade', image: '/img/plateau-grenade.webp', alt: 'Plateau rouge aux grains de grenade en relief', line: 'Des grains en relief et une couronne façonnée à la main.' },
+].flatMap((tile) => {
+  const collection = collections.find((c) => c.slug === tile.slug);
+  if (!collection?.products.length) return [];
+  const prices = collection.products.map((p) => Number(p.price_from)).filter((n) => n > 0);
+  return [{ ...tile, collection, from: prices.length ? Math.min(...prices) : null }];
 });
 
 const jsonLd = {
@@ -51,829 +50,212 @@ const jsonLd = {
 };
 ---
 <Base jsonLd={jsonLd}>
-  <!-- HERO: the catalogue page, cell by cell -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero__grid">
-      <div class="hero__main">
-        <div class="hero__words">
-          <p class="script hero__script" data-reveal>céramique de l’atelier Tittawin</p>
-          <h1 id="hero-title" class="hero__title" data-reveal>Façonné à la main <span class="hero__place">à Nabeul</span></h1>
-          <p class="lead hero__lead" data-reveal>Tajines, assiettes, tasses et grenades tournés, émaillés et décorés un par un dans l’atelier de Rahma Bouaoun, à Elkwania.</p>
-          <div class="hero__actions" data-reveal>
-            <a class="btn btn--red" href="/boutique">Voir la boutique</a>
-            <a class="btn btn--ghost" href="/atelier">L’atelier</a>
-          </div>
-        </div>
-        <div class="hero__note" data-reveal>
-          <div class="hero__note-pic"><img src="/img/grenade-deco.webp" alt="Grenade décorative rouge, couronne modelée à la main" width="709" height="1000" /></div>
-          <p>Chaque piment, chaque grenade est modelé à la main et posé sur la terre encore fraîche. Deux pièces ne sont jamais tout à fait les mêmes.</p>
-        </div>
-      </div>
-      <div class="hero__picture">
-        <div class="hero__arch arch" data-reveal="img">
-          <img data-drift src="/img/hero.webp" alt="Assiette, bol et porte-couverts blancs ornés de piments rouges modelés à la main, avec des couverts dorés" width="1350" height="1800" fetchpriority="high" />
-        </div>
-      </div>
-      <div class="hero__side">
-        <div class="hero__cell" data-reveal>
-          <p>En amazigh, <strong>tittawin</strong> veut dire « les yeux ». Des pièces à regarder avant de s’en servir.</p>
-          <a class="arrow-link" href="/atelier">Notre histoire <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-        </div>
-        <div class="hero__cell hero__figures" data-reveal>
-          {products.length > 0 ? (
-            <>
-              <p class="hero__big">{products.length}</p>
-              <p>modèles en <strong>{pieceCount}</strong> déclinaisons au catalogue 2026, de {dt(Math.min(...products.map((p) => Number(p.price_from))))} à {dt(Math.max(...products.map((p) => Number(p.price_to))))}.</p>
-            </>
-          ) : (
-            <p>Catalogue 2026 : collections Piment et Grenade.</p>
-          )}
-        </div>
-        <div class="hero__cell hero__go" data-reveal>
-          <a class="roundel roundel--ring" href="/collections/piment" aria-label="Collection Piment">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  <div class="home">
+    <ShopHero collections={collections.map((c) => c.slug)} />
+    <ShopServices />
+
+    {catalog === null ? <ShopUnavailable /> : selection.length ? (
+      <section class="wrap selection" aria-labelledby="signature-title">
+        <div class="section-head">
+          <h2 id="signature-title">Pièces <em>signature</em></h2>
+          <a class="arrow-link" href="/boutique">
+            Toute la boutique
+            <svg width="22" height="20" viewBox="0 0 24 20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M1 10h21m-7-7 7 7-7 7"/></svg>
           </a>
-          <a class="roundel" href="/boutique">Commander<br />sans compte</a>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- what the work is, in four words -->
-  <section class="chips" aria-label="Le savoir-faire">
-    <ul class="wrap chips__row">
-      <li data-reveal><a class="pill" href="/atelier"><img src="/img/rahma.webp" alt="" width="40" height="40" />Tourné à la main</a></li>
-      <li data-reveal><a class="pill" href="/produits/grenade-decorative"><img src="/img/quatre-emaux.webp" alt="" width="40" height="40" />Émaillé à l’atelier</a></li>
-      <li data-reveal><a class="pill" href="/collections/piment"><img src="/img/nabeul/piments-secs.webp" alt="" width="40" height="40" />Le piment de Nabeul</a></li>
-      <li data-reveal><a class="pill" href="/collections/grenade"><img src="/img/plateau-grenade.webp" alt="" width="40" height="40" />La grenade, fruit des fêtes</a></li>
-    </ul>
-  </section>
-
-  {catalog === null && <ShopUnavailable />}
-
-  <!-- COLLECTIONS -->
-  <section class="collections" aria-labelledby="collections-title">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="collections-title">Deux collections, un seul geste</h2>
-        <p class="lead">Le rouge du piment, le rubis de la grenade : deux fruits de Nabeul, modelés à la main sur chaque pièce.</p>
-      </div>
-      <div class="collections__grid">
-        {tiles.map((t) => (
-          <a class={`coll coll--${t.slug}`} href={`/collections/${t.slug}`} data-reveal>
-            <div class="coll__pic arch"><img src={t.image} alt={t.alt} width="900" height="1000" loading="lazy" /></div>
-            <div class="coll__text">
-              <h3 class="coll__name">{t.name}</h3>
-              <p>{t.line}</p>
-              {t.models > 0 && <p class="coll__count">{t.models} modèles{t.from ? `, dès ${dt(t.from)}` : ''}</p>}
-              <span class="coll__go" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- NABEUL -->
-  <section class="nabeul" aria-labelledby="nabeul-title">
-    <div class="wrap nabeul__grid">
-      <figure class="nabeul__main" data-reveal="img">
-        <img src="/img/nabeul/piments-secs.webp" alt="Piments rouges séchant au soleil, étalés à perte de vue" width="1200" height="1600" loading="lazy" />
-      </figure>
-      <div class="nabeul__text">
-        <p class="script" data-reveal>la ville du piment rouge</p>
-        <h2 id="nabeul-title" data-reveal>Nabeul, la harissa et la terre</h2>
-        <p class="lead" data-reveal>À la fin de l’été, le Cap Bon fait sécher ses piments au soleil pour la harissa. Dans les mêmes rues, on tourne la terre depuis des siècles.</p>
-        <p data-reveal>Tittawin réunit les deux. Le piment de la collection Piment est celui de la harissa nabeulienne : roulé entre les doigts, pincé, puis posé sur l’assiette avant la cuisson. En 2022, l’UNESCO a inscrit la harissa au patrimoine culturel immatériel de l’humanité ; à Elkwania, elle a aussi sa place sur la table, en céramique.</p>
-        <div class="nabeul__pair">
-          <figure data-reveal>
-            <img src="/img/nabeul/poteries-nabeul.webp" alt="Vases ajourés et tajines en terre sur les étagères d’un atelier de Nabeul" width="1600" height="900" loading="lazy" />
-            <figcaption>Ateliers de poterie à Nabeul.</figcaption>
-          </figure>
-          <figure data-reveal>
-            <img src="/img/nabeul/harissa.webp" alt="Harissa rouge vue du dessus dans un bocal en verre" width="1600" height="1533" loading="lazy" />
-            <figcaption>La harissa, pâte de piments du Cap Bon.</figcaption>
-          </figure>
+        <div class="pieces">
+          {selection.map((p, i) => <ProductCard product={p} index={i} />)}
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    ) : (
+      <section class="wrap empty">
+        <h2>Les pièces reviennent bientôt</h2>
+        <a class="arrow-link" href="/contact">Contacter l’atelier</a>
+      </section>
+    )}
 
-  <!-- SIGNATURE PIECES -->
-  {featured.length > 0 && (
-    <section class="signature" aria-labelledby="signature-title">
-      <div class="wrap">
-        <div class="section-head section-head--row" data-reveal>
-          <h2 id="signature-title">Pièces signature</h2>
-          <a class="arrow-link" href="/boutique">Toute la boutique, {products.length} modèles <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    {tiles.length > 0 && (
+      <section class="wrap collections" aria-labelledby="collections-title">
+        <h2 id="collections-title">Nos <em>collections</em></h2>
+        <div class="tiles">
+          {tiles.map((tile) => (
+            <a class="collection" href={`/collections/${tile.slug}`} data-reveal>
+              <div>
+                <h3>{tile.collection.name}</h3>
+                <p>{tile.line}</p>
+                <span class="meta">{plural(tile.collection.product_count, 'modèle', 'modèles')}{tile.from && ` · dès ${dt(tile.from)}`}</span>
+              </div>
+              <img src={tile.image} alt={tile.alt} loading="lazy" width="440" height="450" />
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg>
+            </a>
+          ))}
         </div>
-        <div class="signature__grid">
-          {featured.map((p, i) => <ProductCard product={p} index={i} />)}
+      </section>
+    )}
+
+    <section class="story" aria-labelledby="maker-title">
+      <div class="wrap story-grid">
+        <div class="photos" data-reveal>
+          <img src="/img/nabeul/poteries-nabeul.webp" alt="Poteries sur les étagères d’un atelier de Nabeul" width="1600" height="900" loading="lazy" />
+          <img src="/img/rahma.webp" alt="Une boîte grenade tout juste émaillée dans la main de Rahma" width="461" height="1000" loading="lazy" />
+        </div>
+        <div class="maker">
+          <p class="eyebrow">L’atelier à Elkwania</p>
+          <h2 id="maker-title">Les mains de <em>Rahma</em></h2>
+          <p>À Nabeul, le piment sèche au soleil pour la harissa. Dans l’atelier de Rahma Bouaoun, il prend forme entre deux doigts avant de rejoindre le bord d’une assiette.</p>
+          <blockquote>« Je ne cherche pas la pièce parfaite. Je cherche celle qui garde la trace d’une main. »</blockquote>
+          <a class="arrow-link" href="/atelier">Découvrir l’atelier <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
-  )}
 
-  <!-- THE ATELIER -->
-  <section class="maker" aria-labelledby="maker-title">
-    <div class="wrap maker__grid">
-      <div class="maker__cell maker__intro">
-        <h2 id="maker-title" data-reveal>Rahma Bouaoun, céramiste</h2>
-        <blockquote data-reveal>
-          <p>« Mes mains ont connu la terre avant de savoir la nommer. Je ne cherche pas la pièce parfaite. Je cherche celle qui garde la trace d’une main. »</p>
-        </blockquote>
-        <p class="script maker__sign" data-reveal>Rahma</p>
-      </div>
-      <figure class="maker__portrait" data-reveal="img">
-        <div class="arch"><img src="/img/rahma.webp" alt="Une main tient une boîte grenade rouge au-dessus des caisses de pièces de l’atelier" width="461" height="1000" loading="lazy" /></div>
-      </figure>
-      <div class="maker__cell maker__facts">
-        <dl>
-          <div data-reveal><dt>2025</dt><dd>Lauréate du concours Artiterroir de Nabeul.</dd></div>
-          <div data-reveal><dt>2026</dt><dd>Troisième prix, pour une figue de barbarie en céramique.</dd></div>
-          <div data-reveal><dt>Elkwania</dt><dd>L’atelier, à Nabeul : tour, émaux et four sous le même toit.</dd></div>
-        </dl>
-        <a class="btn btn--ghost" href="/atelier" data-reveal>Visiter l’atelier</a>
-      </div>
-    </div>
-  </section>
+    {grenade && (
+      <section class="wrap glazes" aria-labelledby="glaze-title">
+        <div>
+          <p class="eyebrow">Collection Grenade</p>
+          <h2 id="glaze-title">Une grenade, <em>quatre émaux</em></h2>
+          <p>Rouge, vert, blanc ou orange. Choisissez l’émail de votre grenade décorative et sa taille.</p>
+          <a class="btn" href={`/produits/${grenade.slug}`}>Choisir mon émail</a>
+        </div>
+        <img src="/img/quatre-emaux.webp" alt="Les quatre émaux de la grenade décorative" width="1000" height="411" loading="lazy" />
+      </section>
+    )}
 
-  <!-- GLAZES -->
-  <section class="glazes" aria-labelledby="glazes-title">
-    <div class="wrap glazes__grid">
-      <div class="glazes__text">
-        <h2 id="glazes-title" data-reveal>Une grenade, quatre émaux</h2>
-        <p class="lead" data-reveal>La grenade décorative se pose sur une table ou une étagère. Choisissez son émail en commandant.</p>
-        <ul class="glazes__list" data-reveal>
-          <li><span style="background:#a3261b"></span>Rouge</li>
-          <li><span style="background:#2f5d45"></span>Vert</li>
-          <li><span style="background:#f1ebdf"></span>Blanc</li>
-          <li><span style="background:#d9772b"></span>Orange</li>
-        </ul>
-        <a class="btn" href="/produits/grenade-decorative" data-reveal>Choisir un émail</a>
+    <section class="order" aria-labelledby="order-title">
+      <div class="wrap">
+        <h2 id="order-title">Commander <em>sans compte</em></h2>
+        <p>Choisissez vos pièces. L’atelier vous appelle pour confirmer le délai et les frais de livraison. Vous payez en espèces à la réception.</p>
+        <a class="arrow-link" href={`tel:+${SITE.phoneRaw}`}>Appeler l’atelier au {SITE.phone}</a>
       </div>
-      <figure class="glazes__pic" data-reveal="img">
-        <img src="/img/quatre-emaux.webp" alt="Quatre grenades décoratives : rouge, verte, blanche tachetée et orange" width="1000" height="411" loading="lazy" />
-      </figure>
-    </div>
-  </section>
-
-  <!-- HOW TO ORDER -->
-  <section class="how field-green" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="how__head">
-        <h2 id="how-title" data-reveal>Commander, sans compte</h2>
-        <p class="lead" data-reveal>Pas d’inscription, pas de carte bancaire. Une commande, un appel, une livraison.</p>
-      </div>
-      <ol class="how__steps">
-        <li data-reveal>
-          <h3>Choisissez vos pièces</h3>
-          <p>Ajoutez-les au panier, avec leur émail et leur taille. Votre panier reste sur cet appareil.</p>
-        </li>
-        <li data-reveal>
-          <h3>Nous vous appelons</h3>
-          <p>L’atelier confirme les pièces, le délai de fabrication et les frais de livraison avant de préparer le colis.</p>
-        </li>
-        <li data-reveal>
-          <h3>Vous payez à la livraison</h3>
-          <p>En espèces, à la réception. Suivez votre commande à tout moment avec sa référence.</p>
-        </li>
-      </ol>
-      <div class="how__cta" data-reveal>
-        <a class="btn btn--light" href="/boutique">Commencer</a>
-        <a class="arrow-link" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>Ou appelez le {SITE.phone}</a>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </Base>
 
 <style>
-  /* ---------- hero ---------- */
-  .hero {
-    border-bottom: 1px solid var(--line);
+  .home {
+    --space: clamp(64px, 7vw, 108px);
+    --gutter: clamp(20px, 5.5vw, 88px);
+    background: var(--cream);
+    color: var(--green-deep);
   }
-  .hero__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr) minmax(0, 0.8fr);
-    min-height: min(calc(100svh - 114px), 880px);
+  h2, h3 {
+    font-size: clamp(2.45rem, 4.3vw, 4.5rem);
+    font-weight: 370;
+    letter-spacing: -.025em;
+    word-spacing: .04em;
+    line-height: 1.04;
   }
-  .hero__main {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    padding: clamp(36px, 5vw, 72px) clamp(20px, 3vw, 48px) 32px 0;
-  }
-  .hero__script {
-    margin-bottom: 10px;
-    line-height: 1.25;
-    padding-top: 0.2em;
-  }
-  .hero__title {
-    font-size: clamp(2.7rem, 6.5vw, 7.4rem);
-    font-variation-settings: 'SOFT' 50, 'WONK' 0;
-    letter-spacing: -0.035em;
-    line-height: 0.94;
-  }
-  .hero__place {
-    display: block;
-    color: var(--harissa);
-  }
-  .hero__lead {
-    margin-top: 28px;
-  }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
-  }
-  .hero__note {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    max-width: 520px;
-  }
-  .hero__note-pic {
-    flex: none;
-    width: 96px;
-    aspect-ratio: 1;
-    background: var(--sage);
-    padding: 10px 10px 0;
-  }
-  .hero__note-pic img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 999px 999px 0 0;
-  }
-  .hero__note p {
-    font-size: 1rem;
-    color: var(--ink-2);
-  }
-  .hero__picture {
-    border-left: 1px solid var(--line);
-    background: var(--clay);
-    padding: clamp(24px, 3vw, 44px) clamp(20px, 2.6vw, 40px) 0;
-    display: flex;
-    align-items: flex-end;
-  }
-  .hero__arch {
-    width: 100%;
-    height: 100%;
-    min-height: 420px;
-  }
-  .hero__arch img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.06);
-    transform-origin: 50% 30%;
-  }
-  .hero__side {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    border-left: 1px solid var(--line);
-  }
-  .hero__cell {
-    padding: 28px 0 28px clamp(18px, 2.4vw, 36px);
-  }
-  .hero__cell + .hero__cell {
-    border-top: 1px solid var(--line);
-  }
-  .hero__cell p {
-    font-size: 1rem;
-  }
-  .hero__cell .arrow-link {
-    margin-top: 14px;
-  }
-  .hero__figures {
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .hero__big {
-    font-family: var(--font-display);
-    font-size: clamp(4rem, 6vw, 6rem) !important;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-    color: var(--harissa);
-    margin-bottom: 8px;
-  }
-  .hero__go {
-    display: flex;
-    align-items: center;
-    gap: 0;
-  }
-  .hero__go .roundel {
-    width: clamp(108px, 9vw, 136px);
-    font-size: var(--fs-small);
-  }
-  .hero__go .roundel--ring {
-    margin-right: -14px;
-  }
-
-  /* ---------- chips ---------- */
-  .chips {
-    border-bottom: 1px solid var(--line);
-  }
-  .chips__row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-    padding-block: 22px;
-  }
-  .chips img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .pill {
-    transition: background-color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-  }
-  .pill:active {
-    transform: scale(0.97);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .pill:hover {
-      background: var(--paper-3);
-    }
-  }
-
-  /* ---------- section heads ---------- */
+  em { font-weight: 355; }
+  .selection, .empty { padding-top: clamp(46px, 4.8vw, 84px); }
+  .section-head, .collections > h2 { margin-bottom: clamp(26px, 2.8vw, 44px); }
   .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .arrow-link { min-height: 44px; gap: 12px; font-size: 1rem; }
+  .pieces {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 24px 64px;
-    align-items: end;
-    margin-bottom: clamp(36px, 5vw, 64px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px clamp(14px, 1.6vw, 26px);
   }
-  .section-head h2 {
-    font-size: var(--fs-h2);
-  }
-  .section-head--row {
-    grid-template-columns: 1fr auto;
-  }
-
-  /* ---------- collections ---------- */
-  .collections {
-    padding-top: var(--section);
-  }
-  .collections__grid {
+  .pieces :global(.pcard__tile) { background: #f1ebe1; aspect-ratio: 1 / 1.1; }
+  .pieces :global(.pcard__niche) { display: none; }
+  .pieces :global(.pcard__img) { inset: 12% 7% 8%; width: 86%; height: 80%; object-position: center; }
+  .pieces :global(.pcard__meta) { flex-wrap: wrap; }
+  .pieces :global(.pcard__name) { font-size: 1.25rem; }
+  .pieces :global(.pcard__price) { font-size: 1rem; }
+  .collections { padding-top: var(--space); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 22px; }
+  .collection {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: clamp(12px, 1.6vw, 24px);
-  }
-  .coll {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-    gap: clamp(16px, 2.4vw, 36px);
-    padding: clamp(20px, 2.6vw, 40px);
-    padding-bottom: 0;
+    padding: clamp(26px, 3vw, 48px);
+    align-items: center;
     text-decoration: none;
-    color: var(--cream);
-    min-height: clamp(420px, 40vw, 600px);
-    overflow: hidden;
+    background: #e4e7d9;
+    gap: 12px;
   }
-  .coll--piment {
-    background: var(--harissa);
-  }
-  .coll--grenade {
-    background: var(--grenade);
-  }
-  .coll__pic {
-    align-self: end;
-    height: 92%;
-    background: rgb(0 0 0 / 0.12);
-  }
-  .coll__pic img {
+  .collection:nth-child(2) { background: #f2dfd2; color: var(--grenade); }
+  h3 { font-size: clamp(2.5rem, 3.5vw, 4rem); }
+  .collection p { margin: 18px 0 26px; }
+  .meta { font-size: .95rem; font-weight: 580; }
+  .collection img, .glazes img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1100ms var(--ease-out);
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: brightness(1.1);
   }
-  .coll__text {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding-bottom: clamp(20px, 2.6vw, 40px);
+  .collection img { height: clamp(230px, 20vw, 340px); transition: transform .5s var(--ease-out); }
+  .collection svg { position: absolute; top: 22px; right: 22px; }
+  @media (hover: hover) {
+    .collection:hover img { transform: scale(1.045); }
   }
-  .coll__name {
-    font-size: clamp(3.2rem, 6.4vw, 6.4rem);
-    letter-spacing: -0.04em;
-    line-height: 0.9;
-    font-variation-settings: 'SOFT' 100, 'WONK' 1;
-  }
-  .coll__count {
-    font-weight: 560;
-  }
-  .coll__go {
-    margin-top: auto;
+  .story { background: #eee6d9; margin-top: var(--space); }
+  .story-grid, .glazes, .order .wrap {
     display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--cream);
-    color: var(--ink);
-    transition: transform var(--dur) var(--ease-out);
+    align-items: center;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 8%;
+    padding-block: var(--space);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .coll:hover .coll__pic img {
-      transform: scale(1.06);
-    }
-    .coll:hover .coll__go {
-      transform: translateX(6px);
-    }
+  .photos { position: relative; padding: 0 22% 14% 0; }
+  .photos img { object-fit: cover; width: 100%; aspect-ratio: 1 / 1.1; }
+  .photos img + img {
+    position: absolute;
+    width: 40%;
+    bottom: 0;
+    right: 0;
+    aspect-ratio: 3 / 4;
+    border: 8px solid #eee6d9;
   }
-
-  /* ---------- nabeul ---------- */
-  .nabeul {
-    padding-top: var(--section);
-  }
-  .nabeul__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(28px, 5vw, 88px);
-    align-items: start;
-  }
-  .nabeul__main {
-    margin: 0;
-    position: sticky;
-    top: 100px;
-  }
-  .nabeul__main img {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  .nabeul__text h2 {
-    font-size: var(--fs-h2);
-    margin: 8px 0 28px;
-  }
-  .nabeul__text > p:not(.script):not(.lead) {
-    max-width: 58ch;
-    margin-top: 20px;
-  }
-  .nabeul__pair {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 16px;
-    margin-top: 48px;
-  }
-  .nabeul__pair figure {
-    margin: 0;
-  }
-  .nabeul__pair img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
-  .nabeul__pair figure:first-child img {
-    aspect-ratio: 4 / 3;
-  }
-  figcaption {
-    margin-top: 10px;
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-  }
-
-  /* ---------- signature ---------- */
-  .signature {
-    padding-top: var(--section);
-  }
-  .signature__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 48px clamp(14px, 1.8vw, 28px);
-  }
-
-  /* ---------- maker ---------- */
-  .maker {
-    margin-top: var(--section);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .maker__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1fr);
-  }
-  .maker__cell {
-    padding: clamp(40px, 5vw, 80px) clamp(20px, 3vw, 48px);
-  }
-  .maker__intro {
-    padding-left: 0;
-  }
-  .maker__intro h2 {
-    font-size: clamp(2.3rem, 4vw, 4rem);
-  }
-  .maker blockquote {
-    margin: 28px 0 0;
-  }
-  .maker blockquote p {
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    max-width: 30ch;
-  }
-  .maker__sign {
-    margin-top: 18px;
-    font-size: 3.6rem;
-  }
-  .maker__portrait {
-    margin: 0;
-    border-left: 1px solid var(--line);
-    border-right: 1px solid var(--line);
-    background: var(--sage);
-    padding: 40px 32px 0;
-    display: flex;
-    align-items: flex-end;
-  }
-  .maker__portrait .arch {
-    width: 100%;
-    aspect-ratio: 3 / 4.6;
-  }
-  .maker__portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .maker__facts {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-    padding-right: 0;
-  }
-  .maker__facts dl {
-    margin: 0;
-  }
-  .maker__facts dl div {
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .maker__facts dl div:first-child {
-    padding-top: 0;
-  }
-  .maker__facts dt {
-    font-family: var(--font-display);
-    font-size: 2.1rem;
-    letter-spacing: -0.03em;
-    line-height: 1;
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .15em;
     color: var(--harissa);
+    font-size: .78rem;
+    font-weight: 650;
+    margin-bottom: 18px;
   }
-  .maker__facts dd {
-    margin: 8px 0 0;
+  h2 + p { margin-top: 24px; max-width: 44ch; }
+  blockquote {
+    margin: 22px 0;
+    max-width: 31ch;
+    font: italic 370 clamp(1.4rem, 1.8vw, 1.9rem)/1.34 var(--font-display);
   }
-  .maker__facts .btn {
-    align-self: flex-start;
-  }
-
-  /* ---------- glazes ---------- */
-  .glazes {
-    padding-block: var(--section);
-  }
-  .glazes__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
-    gap: clamp(28px, 5vw, 88px);
-    align-items: center;
-  }
-  .glazes__text h2 {
-    font-size: clamp(2.3rem, 4vw, 4rem);
-  }
-  .glazes__text .lead {
-    margin-top: 20px;
-  }
-  .glazes__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-    margin: 28px 0 32px;
-  }
-  .glazes__list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 500;
-  }
-  .glazes__list span {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgb(42 28 21 / 0.18);
-  }
-  .glazes__pic {
-    margin: 0;
-    background: var(--sand);
-    padding: clamp(20px, 3vw, 44px);
-  }
-  .glazes__pic img {
-    width: 100%;
-  }
-
-  /* ---------- how ---------- */
-  .how {
-    padding-block: var(--section);
-  }
-  .how__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 24px 64px;
-    align-items: end;
-  }
-  .how__head h2 {
-    font-size: var(--fs-h2);
-  }
-  .how__steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: clamp(40px, 6vw, 80px);
-    border-top: 1px solid rgb(251 247 241 / 0.24);
-  }
-  .how__steps li {
-    padding: 32px clamp(16px, 2.4vw, 40px) 0;
-  }
-  .how__steps li:first-child {
-    padding-left: 0;
-  }
-  .how__steps li + li {
-    border-left: 1px solid rgb(251 247 241 / 0.24);
-  }
-  .how__steps h3 {
-    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
-    margin-bottom: 14px;
-  }
-  .how__steps p {
-    max-width: 36ch;
-  }
-  .how__cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 18px 28px;
-    margin-top: clamp(40px, 5vw, 64px);
-  }
-
-  /* ---------- phone ---------- */
-  @media (max-width: 1080px) {
-    .hero__grid {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    }
-    .hero__side {
-      grid-column: 1 / -1;
-      grid-template-columns: 1fr 1fr auto;
-      grid-template-rows: none;
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
-    .hero__cell + .hero__cell {
-      border-top: 0;
-      border-left: 1px solid var(--line);
-    }
-    .hero__cell:first-child {
-      padding-left: 0;
-    }
-    .maker__grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .maker__facts {
-      grid-column: 1 / -1;
-      padding-left: 0;
-      border-top: 1px solid var(--line);
-    }
-    .maker__portrait {
-      border-right: 0;
-    }
-    .collections__grid {
-      grid-template-columns: 1fr;
-    }
-    .coll {
-      min-height: 460px;
-    }
+  .glazes { grid-template-columns: 1fr 1.25fr; }
+  .glazes .btn { margin-top: 28px; }
+  .order { background: #193f33; color: var(--cream); }
+  .order .wrap { padding-block: clamp(44px, 5vw, 80px); grid-template-columns: 1fr 1.25fr auto; gap: 5%; }
+  .order h2 { font-size: clamp(2rem, 3vw, 3.4rem); }
+  .order p { margin: 0; }
+  .order a { text-decoration-color: currentColor; }
+  @media (max-width: 1000px) {
+    .pieces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .order .wrap { grid-template-columns: 1fr; gap: 20px; justify-items: start; }
+    .order p { max-width: 64ch; }
   }
   @media (max-width: 760px) {
-    .hero__grid {
-      grid-template-columns: 1fr;
-      min-height: 0;
-    }
-    .hero__main {
-      padding: 28px 0 24px;
-    }
-    .hero__picture {
-      border-left: 0;
-      margin-inline: calc(var(--gutter) * -1);
-      padding: 24px var(--gutter) 0;
-      height: 72vw;
-    }
-    .hero__arch {
-      min-height: 0;
-    }
-    .hero__side {
-      grid-template-columns: 1fr;
-      border-top: 0;
-    }
-    .hero__cell,
-    .hero__cell:first-child {
-      padding: 22px 0;
-    }
-    .hero__cell + .hero__cell {
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
-    .hero__figures + .hero__cell {
-      border-top: 1px solid var(--line);
-    }
-    .hero__go {
-      display: none;
-    }
-    .chips__row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .chips .pill {
-      white-space: normal;
-      line-height: 1.2;
-      min-height: 48px;
-      font-size: var(--fs-small);
-    }
-    .hero__figures {
-      order: -1;
-      flex-direction: row;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 18px;
-    }
-    .hero__big {
-      font-size: 3.6rem !important;
-      margin: 0;
-    }
-    .section-head,
-    .section-head--row,
-    .how__head {
-      grid-template-columns: 1fr;
-    }
-    .collections__grid {
-      grid-template-columns: 1fr;
-    }
-    .coll {
-      grid-template-columns: 1fr;
-      min-height: 0;
-    }
-    .coll__pic {
-      order: 2;
-      height: auto;
-      aspect-ratio: 4 / 4.2;
-    }
-    .coll__text {
-      padding-bottom: 0;
-    }
-    .nabeul__grid,
-    .glazes__grid {
-      grid-template-columns: 1fr;
-    }
-    .nabeul__main {
-      position: static;
-    }
-    .nabeul__main img {
-      aspect-ratio: 4 / 3.4;
-    }
-    .signature__grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 32px 12px;
-    }
-    .maker__grid {
-      grid-template-columns: 1fr;
-    }
-    .maker__intro {
-      padding: 56px 0 32px;
-    }
-    .maker__portrait {
-      border: 0;
-      margin-inline: calc(var(--gutter) * -1);
-      padding: 28px 18vw 0;
-    }
-    .maker__facts {
-      padding: 40px 0 56px;
-      border-top: 0;
-    }
-    .how__steps {
-      grid-template-columns: 1fr;
-    }
-    .how__steps li,
-    .how__steps li:first-child {
-      padding: 26px 0;
-    }
-    .how__steps li + li {
-      border-left: 0;
-      border-top: 1px solid rgb(251 247 241 / 0.24);
-    }
+    .story-grid, .glazes { grid-template-columns: 1fr; gap: 32px; }
+    .glazes img { grid-row: 1; }
+    .collection { padding: 30px 20px; }
+    .collection svg { width: 20px; top: 12px; right: 15px; }
+    .collection p { font-size: .94rem; margin: 14px 0 18px; }
+    .collection img { height: auto; }
+    .pieces :global(.pcard__name) { font-size: 1.1rem; }
+    .pieces :global(.pcard__tile) { aspect-ratio: 4 / 5; }
+    .pieces :global(.pcard__img) { inset-block: 24% 6%; height: 70%; }
+    .meta { font-size: .84rem; }
+    h3 { font-size: clamp(1.85rem, 8vw, 2.6rem); }
+  }
+  @media (max-width: 580px) {
+    .selection { display: grid; }
+    .section-head { display: contents; }
+    .section-head a { grid-row: 3; justify-self: center; margin-top: 20px; }
+    .pieces { margin-top: 26px; }
+    .pieces :global(.pcard__name) { min-height: 2.3em; }
   }
 </style>

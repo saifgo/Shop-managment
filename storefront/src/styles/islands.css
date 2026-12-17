@@ -807,6 +807,15 @@
   opacity: 1;
   transform: none;
 }
+.pcard__unavailable {
+  position: absolute;
+  inset: 25% 8% 10%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
 .pcard__meta {
   display: flex;
   justify-content: space-between;

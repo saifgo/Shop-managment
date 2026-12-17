@@ -306,45 +306,6 @@ ol {
   transition: transform var(--dur) var(--ease-out);
 }
 
-/* The round "go" of the reference, set in brand green. */
-.roundel {
-  display: inline-grid;
-  place-items: center;
-  width: 136px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--green);
-  color: var(--cream);
-  text-align: center;
-  font-weight: 560;
-  line-height: 1.15;
-  text-decoration: none;
-  transition: transform var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
-}
-
-.roundel:active {
-  transform: scale(0.96);
-}
-
-.roundel--ring {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 4px 18px 4px 4px;
-  border-radius: 999px;
-  background: var(--paper-2);
-  font-size: var(--fs-small);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
 /* ---------- the arch: the shape of the Tittawin mark ---------- */
 .arch {
   border-radius: var(--radius-arch);
@@ -475,14 +436,6 @@ html.js [data-reveal='img'].is-in {
 
   .arrow-link:hover svg {
     transform: translateX(4px);
-  }
-
-  .roundel:hover {
-    transform: scale(1.04) rotate(-4deg);
-  }
-
-  .roundel--ring:hover {
-    background: var(--paper-2);
   }
 }
 
