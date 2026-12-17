@@ -1,0 +1,45 @@
+---
+/* Each quadratic curve forms one petal around the maker’s mark. */
+const petals = 24;
+const point = (i: number, radius: number) => {
+  const angle = (i / petals) * Math.PI * 2;
+  return [60 + radius * Math.cos(angle), 60 + radius * Math.sin(angle)].map(n => n.toFixed(2)).join(' ');
+};
+const edge = Array.from({ length: petals }, (_, i) => `Q${point(i + .5, 64)} ${point(i + 1, 55)}`).join(' ');
+---
+<svg viewBox="0 0 120 120" aria-hidden="true" class="seal">
+  <path d={`M115 60 ${edge}Z`} fill="#a33924" />
+  <defs>
+    <path id="seal-top" d="M19 60a41 41 0 1 1 82 0" />
+    <path id="seal-base" d="M12 60a48 48 0 0 0 96 0" />
+  </defs>
+  <g fill="currentColor" font-size="10" font-weight="600" letter-spacing="2" text-anchor="middle">
+    <text><textPath href="#seal-top" startOffset="50%">FAIT MAIN</textPath></text>
+    <text><textPath href="#seal-base" startOffset="50%">EN TUNISIE</textPath></text>
+    <path d="m14 54 1.7 4.3L20 60l-4.3 1.7L14 66l-1.7-4.3L8 60l4.3-1.7Zm92 0 1.7 4.3L112 60l-4.3 1.7L106 66l-1.7-4.3L100 60l4.3-1.7Z"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 35q12-3 24 0l-1 4q-10 2-22 0l-1-4Zm3 5c5 16-13 12-12 28 .5 10 10 15 13 18l-1 3h18l-1-3c3-3 12-8 13-18 1-16-17-12-12-28M52 86q8 1 16 0"/>
+    <path d="M51 46c-19-8-22 15-10 15m28-15c19-8 22 15 10 15M44 55q16 5 32 0M40 63q20 5 40 0M43 76q17 5 34 0M60 76v-7m-6 1 2 5m10-5-2 5m-20-8 4 6m28-6-4 6"/>
+  </g>
+</svg>
+<style>
+  .seal {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 16%;
+    width: clamp(98px, 9.7vw, 160px);
+    transform: translateX(50%) rotate(-13deg);
+    color: #fff4d7;
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .seal {
+      right: 6%;
+      bottom: 0;
+      width: clamp(84px, 21vw, 110px);
+      transform: translateY(50%) rotate(-13deg);
+    }
+  }
+</style>

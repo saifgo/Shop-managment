@@ -5,7 +5,7 @@ import { NAV, SITE } from '@/lib/site';
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
-<div class="announce">
+{path !== '/' && <div class="announce">
   <p class="wrap announce__inner">
     <span>Paiement à la livraison, sans compte</span>
     <span class="announce__sep announce__wide" aria-hidden="true"></span>
@@ -13,7 +13,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <span class="announce__sep announce__phone" aria-hidden="true"></span>
     <a class="announce__phone" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>
   </p>
-</div>
+</div>}
 <header class="site-header">
   <div class="wrap site-header__inner">
     <a class="brand" href="/" aria-label="Tittawin, accueil">
@@ -27,7 +27,10 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       </ul>
     </nav>
     <div class="site-header__end">
-      <a class="site-header__track" href="/suivi" aria-current={isCurrent('/suivi') ? 'page' : undefined}>Suivre une commande</a>
+      <a class="site-header__track" href="/suivi" aria-current={isCurrent('/suivi') ? 'page' : undefined}>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5V14"/></svg>
+        Suivi de commande
+      </a>
       <CartButton client:load />
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
         <span class="sr-only">Menu</span>
@@ -73,22 +76,29 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     position: sticky;
     top: 0;
     z-index: 40;
-    background: var(--paper);
+    background: var(--cream);
+    color: var(--green-deep);
+    font-size: 0.975rem;
     border-bottom: 1px solid var(--line);
   }
   .site-header__inner {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    min-height: 76px;
+    min-height: 88px;
+    padding-inline: clamp(20px, 4.5vw, 76px);
     gap: 24px;
   }
   .brand {
-    justify-self: start;
+    justify-self: center;
+    grid-area: 1 / 2;
   }
   .brand img {
-    width: 104px;
+    width: 116px;
     height: auto;
+  }
+  .site-nav {
+    grid-area: 1 / 1;
   }
   .site-nav ul {
     display: flex;
@@ -131,6 +141,36 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     justify-content: flex-end;
     gap: 22px;
   }
+  .site-header__track {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .site-header__end :global(.cart-button) {
+    background: transparent;
+    color: inherit;
+    border-radius: 0;
+    padding: 0 0 0 22px;
+    min-height: 44px;
+    position: relative;
+  }
+  .site-header__end :global(.cart-button)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    height: 22px;
+    border-left: 1px solid var(--line);
+  }
+  .site-header__end :global(.cart-button__count) {
+    min-width: 23px;
+    height: 23px;
+    padding: 0 6px;
+    font-size: .8rem;
+    background: var(--green);
+  }
+  .site-header__end :global(.cart-button:hover) {
+    color: var(--harissa);
+  }
   .menu-toggle {
     display: none;
     width: 46px;
@@ -148,7 +188,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     background: var(--ink);
     transition: transform var(--dur) var(--ease-out);
   }
-  .menu-toggle[aria-expanded='true'] .menu-toggle__bar:first-of-type {
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bar:nth-child(2) {
     transform: translateY(3.8px) rotate(45deg);
   }
   .menu-toggle[aria-expanded='true'] .menu-toggle__bar:last-of-type {
@@ -157,10 +197,16 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   .mobile-menu {
     display: none;
   }
-  @media (max-width: 1080px) {
+  @media (max-width: 940px) {
     .site-header__track,
     .announce__wide {
       display: none;
+    }
+    .site-header__end :global(.cart-button)::before {
+      display: none;
+    }
+    .site-header__end :global(.cart-button) {
+      padding: 0;
     }
   }
   @media (max-width: 560px) {
@@ -168,10 +214,13 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       display: none;
     }
   }
-  @media (max-width: 860px) {
+  @media (max-width: 940px) {
     .site-header__inner {
       grid-template-columns: auto 1fr;
-      min-height: 66px;
+      min-height: 72px;
+    }
+    .brand {
+      grid-area: 1 / 1;
     }
     .site-nav {
       display: none;
@@ -189,7 +238,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       display: block;
       position: absolute;
       inset: 100% 0 auto;
-      background: var(--paper);
+      background: var(--cream);
+      max-height: calc(100dvh - 72px);
+      overflow-y: auto;
       border-bottom: 1px solid var(--line);
       clip-path: inset(0 0 100% 0);
       visibility: hidden;

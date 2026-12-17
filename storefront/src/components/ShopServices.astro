@@ -1,0 +1,46 @@
+<nav aria-label="Services de l’atelier">
+  <div class="wrap">
+    <a href="/atelier">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M12 4q6-1 12 0l-1 3q-5 1-10 0Zm2 4c2 8-7 7-7 15 0 4 3 7 7 9h8c4-2 7-5 7-9 0-8-9-7-7-15M14 12C4 8 2 20 8 20m14-8c10-4 12 8 6 8M9 18q9 3 18 0M8 24q10 4 20 0"/>
+      </svg>
+      <span>Fait main à Nabeul</span>
+    </a>
+    <a href="/livraison-retours">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M3 12V8h19v18H13m-6 0H3v-5m19-8h6l5 7v6h-2m-6 0h-3m11-6H22M1 16h10m-7 4h5"/>
+        <circle cx="10" cy="27" r="3"/><circle cx="28" cy="27" r="3"/>
+      </svg>
+      <span>Livraison dans toute la Tunisie</span>
+    </a>
+    <a href="/conditions-generales#paiement">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="21" cy="10" r="7"/><path d="M19 7h1.5a3 3 0 0 1 0 6H19V7ZM2 21h5v10H2Zm5 1 4-2h5l4 2h4a2 2 0 1 1 0 4h-8m10-3 5-3c3-1 4 2 2 4l-9 7H14l-7-2"/>
+      </svg>
+      <span>Paiement à la livraison</span>
+    </a>
+  </div>
+</nav>
+<style>
+  nav { background: #f3ecdf; border-bottom: 1px solid var(--line); }
+  .wrap { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: 24px; }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green-deep);
+    text-decoration: none;
+    gap: 16px;
+    min-height: 44px;
+    font-weight: 500;
+    font-size: clamp(.94rem, 1.2vw, 1.1rem);
+  }
+  a + a { border-left: 1px solid var(--line); }
+  a:hover { text-decoration: underline; }
+  svg { width: 34px; flex: none; fill: none; stroke: var(--harissa); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 900px) {
+    .wrap { padding: 18px 0; }
+    a { flex-direction: column; justify-content: start; gap: 8px; padding: 0 10px; text-align: center; font-size: .83rem; line-height: 1.35; text-wrap: balance; }
+    svg { width: 29px; }
+  }
+</style>

@@ -33,36 +33,27 @@ const sweep = () =>
 addEventListener('scroll', () => requestAnimationFrame(sweep), { passive: true });
 setTimeout(sweep, 1500);
 
-/* The hero picture drifts a little as the page scrolls. */
-const drift = document.querySelector<HTMLElement>('[data-drift]');
-if (drift && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let ticking = false;
-  addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const y = scrollY;
-        if (y < innerHeight * 1.4) drift.style.transform = `translate3d(0, ${(y * 0.08).toFixed(1)}px, 0) scale(1.06)`;
-      });
-    },
-    { passive: true },
-  );
-}
-
-/* Mobile menu */
+/* Mobile navigation */
 const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 const panel = document.getElementById('menu');
-toggle?.addEventListener('click', () => {
-  const open = toggle.getAttribute('aria-expanded') !== 'true';
-  toggle.setAttribute('aria-expanded', String(open));
-  panel?.toggleAttribute('data-open', open);
-  document.documentElement.classList.toggle('menu-open', open);
-});
-panel?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
-  toggle?.setAttribute('aria-expanded', 'false');
-  panel.removeAttribute('data-open');
-  document.documentElement.classList.remove('menu-open');
-}));
+if (toggle && panel) {
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.toggleAttribute('data-open', open);
+  };
+  toggle.addEventListener('click', () => setOpen(!panel.hasAttribute('data-open')));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && panel.hasAttribute('data-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (panel.hasAttribute('data-open') && event.target instanceof Node && !toggle.contains(event.target)) setOpen(false);
+  });
+  panel.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !panel.contains(event.relatedTarget) && !toggle.contains(event.relatedTarget)) {
+      setOpen(false);
+    }
+  });
+}
